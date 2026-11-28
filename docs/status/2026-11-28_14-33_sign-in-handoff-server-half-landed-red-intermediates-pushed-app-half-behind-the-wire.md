@@ -143,26 +143,29 @@ and each one the app half does not reflect yet.
     vocabulary).
   - `internal/server/auth/auth.go` (the per-hub ledger), `internal/server/server.go`
     (two route rows).
-  - `internal/server/sso_handoff_api_test.go` (new, 501 lines, 14 test
+  - `internal/server/sso_handoff_api_test.go` (new, 501 lines, 12 test
     functions), `internal/server/sso_api_test.go` (two existing tests
     extended).
   - `CHANGELOG.md` `[Unreleased] / Added`, `docs/error-contract.md`
     (regenerated).
-- **Server: tests green at the tip for the subset I ran.** `internal/arch`
-  (depth budget, error registry, the package-DAG rules), `internal/sso`,
-  `internal/sso/handoff`, and `internal/server -run 'SSO|Handoff|Shell'`
-  (27 top-level PASS, 0 FAIL). `go build ./...` and `go vet` on the two
-  touched package trees are green.
+- **Server: the WHOLE webphone suite is green at the tip** (`2b6860ba`):
+  `go test -count=1 ./...` exit 0, 38 packages, 0 FAIL (re-run at 14:38
+  for this report, after the first run's log was lost);
+  `scripts/format-check.sh` and `scripts/changelog-guard.sh` exit 0.
+  `go vet` on the two touched package trees is green. The new tests: 9
+  functions in `internal/sso/handoff`, 12 in
+  `internal/server/sso_handoff_api_test.go` (17 PASS lines with their
+  subtests).
 - **Cross-repo facts established with sources** (unchanged from the 05:07
   report): Pocket ID accepts only its own App URL as a WebAuthn origin
   and closed the request to relax it as NOT_PLANNED.
 
 ## b) Partially done
 
-- **The server half's verification.** At the tip `2b6860ba` the WHOLE
-  suite is green (`go test -count=1 ./...`, 38 packages, 0 FAIL, 14:38),
-  and so are `scripts/format-check.sh` (the nix-store treefmt check) and
-  `scripts/changelog-guard.sh`. NOT run: `buildflow`,
+- **The server half's gates beyond the Go suite.** The whole Go suite,
+  `scripts/format-check.sh` and `scripts/changelog-guard.sh` are green at
+  the tip `2b6860ba` (14:38). NOT run: `buildflow` (golangci-lint,
+  erraudit, branching-flow, the art-dupl baseline),
   `scripts/docs-gates.sh --check`, `nix flake check`.
 - **The handoff as a feature.** Server done; app on the OLD wire; no
   cross-repo note written; no on-device or live-stack proof; the stack
