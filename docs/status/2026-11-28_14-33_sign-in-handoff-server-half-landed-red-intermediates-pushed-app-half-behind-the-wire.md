@@ -9,7 +9,7 @@ Nothing in here is researched beyond what this run touched or tripped over.
 | Repo        | `HEAD`       | `origin/main` (Forgejo) | `github/main` | Working tree | Last whole-gate proof on record                                                                                                   |
 | ----------- | ------------ | ----------------------- | ------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | webphone-android | `a943bd7` | `a943bd7` (equal)       | `e0787d9` (lagging) | CLEAN        | `.gate-last-green`: GREEN at `ff807fc`, 06:19 CET, 218 `@Test`, 339 JUnit cases. `a943bd7` differs from `ff807fc` by that marker file only |
-| webphone    | `2b6860ba`   | `2b6860ba` (equal)       | `1a376563` (lagging) | CLEAN        | NONE for the whole suite. Subset green at the tip, see the ledger below                                                           |
+| webphone    | `2b6860ba`   | `2b6860ba` (equal)       | `1a376563` (lagging) | CLEAN        | WHOLE `go test -count=1 ./...` GREEN at `2b6860ba` (14:38, 38 packages, 0 FAIL); `format-check.sh` and `changelog-guard.sh` green. `buildflow`, the docs battery and `nix flake check` NOT run                                                           |
 
 - **I committed nothing and pushed nothing in either repo.** The
   auto-commit daemon committed every intermediate of mine and pushed it
@@ -68,7 +68,8 @@ directly, not filed as an issue.
     before it reported; `/tmp/wp-research/` (where every log of this run
     lived) no longer exists, so those three verdicts are LOST.
 6. 14:30 — resumed only to capture this report. The same three checks
-    were restarted into `/var/tmp/wp-status/` (durable); see the ledger.
+    were restarted into `/var/tmp/wp-status/` (durable) and finished at
+    14:38: all three green at the tip.
 
 ## Design decisions this run made (all on the server side)
 
@@ -158,11 +159,11 @@ and each one the app half does not reflect yet.
 
 ## b) Partially done
 
-- **The server half's verification.** The subset above is green; the
-  whole-suite verdict, `scripts/format-check.sh`, `scripts/changelog-guard.sh`
-  and `buildflow` for the tip are covered only by the restarted run in
-  `/var/tmp/wp-status/` (result in the ledger below if it landed before
-  this report was written, otherwise NOT verified).
+- **The server half's verification.** At the tip `2b6860ba` the WHOLE
+  suite is green (`go test -count=1 ./...`, 38 packages, 0 FAIL, 14:38),
+  and so are `scripts/format-check.sh` (the nix-store treefmt check) and
+  `scripts/changelog-guard.sh`. NOT run: `buildflow`,
+  `scripts/docs-gates.sh --check`, `nix flake check`.
 - **The handoff as a feature.** Server done; app on the OLD wire; no
   cross-repo note written; no on-device or live-stack proof; the stack
   that serves it is not deployed.
@@ -200,27 +201,29 @@ what this run added:
 
 ## d) Totally fucked up
 
-1. **Eight red commits are on webphone `main`, pushed by the daemon.**
-   The daemon watches the checkout with a 5-second debounce and a 30-second
-   minimum interval, runs only `go build`/`go vet` as its pre-commit gate,
-   and pushes. I knew all three facts at 09:20 (I had just read its
-   source), the 05:07 report had flagged the same failure class on the app
-   repo, and I still developed step by step in the live checkout. Every
-   intermediate landed within a minute:
+1. **Nine of the eleven commits this run put on webphone `main` are red,
+   and the daemon pushed every one of them.** The daemon watches the
+   checkout with a 5-second debounce and a 30-second minimum interval,
+   runs only `go build`/`go vet` as its pre-commit gate, and pushes. I
+   knew all three facts at 09:20 (I had just read its source), the 05:07
+   report had flagged the same failure class on the app repo, and I still
+   developed step by step in the live checkout. Every intermediate landed
+   within a minute. Each commit was re-checked from an export of it for
+   this report (the table is in the ledger):
    - `45dea6e4`, `cc6216ba`, `ea23eff5`, `80a1ee46` (09:29 to 09:42):
-     compile, but `internal/arch` red (depth budget, error-registry drift).
-   - `b334ddef` (09:46): compile, `internal/arch` red (registry drift
-     until the regen landed).
-   - `3bc05423`, `2d4c6ab3`, `22f0857b` (09:52 to 10:23): my own new tests
-     red while I took them red to green; `2d4c6ab3` additionally has three
-     failing server tests (cookie-count assertions that ignored the CSRF
-     middleware's cookie).
-   - `ed9925df`, `6986b8c5`, `2b6860ba` (10:29 to 10:38): green on the
-     subset.
-   That is roughly an hour of red `main` on the repo the consuming stack
-   rides. Whether CI or the `main-red-watch` observer filed anything for
-   it I did not check. The per-commit table under "Verification ledger"
-   is the evidence.
+     compile; `internal/arch` red on BOTH the depth budget and the
+     error-registry drift.
+   - `b334ddef` (09:46): compile; `internal/arch` red on the registry
+     drift alone (the regen landed in the next commit).
+   - `3bc05423`, `2d4c6ab3`, `22f0857b`, `ed9925df` (09:52 to 10:29):
+     `internal/sso/handoff` tests red while I took them red to green;
+     `2d4c6ab3` additionally carried three failing server tests
+     (cookie-count assertions that ignored the CSRF middleware's cookie;
+     observed during the run, not re-checked per commit).
+   - `6986b8c5`, `2b6860ba` (10:34 to 10:38): green.
+   That is a 65-minute red window (09:29:22 to 10:34:48) on the repo the
+   consuming stack rides. Whether CI or the `main-red-watch` observer
+   filed anything for it I did not check.
 2. **I changed a cross-repo wire contract on one side only.** The proof
    is a real security improvement (a caught return link becomes worthless)
    and it is cheap now because nothing is deployed, but the app half was
@@ -231,7 +234,7 @@ what this run added:
    `/tmp/wp-research/`, which no longer exists, and the background job
    handle died with the interrupted session. The app gate's result
    survives only because the gate writes `.gate-last-green`; the webphone
-   full-suite result does not survive at all.
+   full-suite result was lost and had to be re-run for this report.
 4. **Sloppy first drafts landed in public history.** The first
    `handoff_test.go` contained a dead loop and a nonsense assertion; the
    first server test file did not compile against the existing helper and
@@ -298,12 +301,31 @@ what this run added:
 | webphone `go vet` on `internal/server/...` and `internal/sso/...`                       | PROVEN (same tree)         | observed `VET-OK`                                                                                      |
 | webphone `internal/arch`, `internal/sso`, `internal/sso/handoff` tests                  | PROVEN (same tree)         | observed `ok` for all three packages                                                                   |
 | webphone `internal/server -run 'SSO\|Handoff\|Shell'`                                   | PROVEN (tree `2d4c6ab3` content plus the cookie-count fix) | 27 PASS, 0 FAIL                                                                       |
-| webphone whole `go test -count=1 ./...` at the tip                                       | see the addendum           | `/var/tmp/wp-status/gotest-full.log`                                                                   |
-| webphone `scripts/format-check.sh`, `scripts/changelog-guard.sh`                        | see the addendum           | `/var/tmp/wp-status/fmtcheck.log`, `clguard.log`                                                       |
+| webphone whole `go test -count=1 ./...` at the tip                                       | PROVEN (14:38, re-run)    | exit 0, 38 `ok` packages, 0 FAIL; `/var/tmp/wp-status/gotest-full.log`                                  |
+| webphone `scripts/format-check.sh`, `scripts/changelog-guard.sh`                        | PROVEN (14:38, re-run)    | both exit 0 (`changelog-guard: PASS`); `/var/tmp/wp-status/fmtcheck.log`, `clguard.log`              |
 | webphone `buildflow`, `scripts/docs-gates.sh --check`, `nix flake check`                | NOT RUN                    |                                                                                                        |
-| Per-commit build/arch/sso verdicts of the eleven pushed daemon commits                  | see the addendum           | `/var/tmp/wp-status/commit-check.log`                                                                  |
+| Per-commit build/arch/sso verdicts of the eleven pushed daemon commits                  | PROVEN (14:41)             | table below; `/var/tmp/wp-status/commit-check.log`                                                     |
 | CI runs or watcher issues caused by the red window                                       | NOT CHECKED                |                                                                                                        |
 | The browser hop itself (Chrome follows a 303 to the private scheme and launches the app) | UNPROVEN                   | design inference only                                                                                  |
+
+Per-commit re-check of the eleven daemon commits this run caused (each
+exported with `git archive`, then `go build ./...`, `go test
+./internal/arch/`, `go test ./internal/sso/...`; the server package was
+NOT re-run per commit):
+
+| Commit       | Time     | Build | `internal/arch`                 | `internal/sso/...`                    |
+| ------------ | -------- | ----- | ------------------------------- | ------------------------------------- |
+| `45dea6e4`   | 09:29:22 | OK    | RED (depth budget, registry)    | ok                                    |
+| `cc6216ba`   | 09:34:44 | OK    | RED (depth budget, registry)    | ok                                    |
+| `ea23eff5`   | 09:38:04 | OK    | RED (depth budget, registry)    | ok                                    |
+| `80a1ee46`   | 09:42:05 | OK    | RED (depth budget, registry)    | ok                                    |
+| `b334ddef`   | 09:46:42 | OK    | RED (registry)                  | ok                                    |
+| `3bc05423`   | 09:52:31 | OK    | ok                              | RED (1 `sso/handoff` test)            |
+| `2d4c6ab3`   | 10:09:54 | OK    | ok                              | RED (2 `sso/handoff` tests)           |
+| `22f0857b`   | 10:23:58 | OK    | ok                              | RED (2 `sso/handoff` tests)           |
+| `ed9925df`   | 10:29:51 | OK    | ok                              | RED (1 `sso/handoff` test)            |
+| `6986b8c5`   | 10:34:48 | OK    | ok                              | ok                                    |
+| `2b6860ba`   | 10:38:51 | OK    | ok                              | ok (and the whole suite, see above)   |
 
 ## f) Next (ordered: contract parity first, then proofs, then docs)
 
