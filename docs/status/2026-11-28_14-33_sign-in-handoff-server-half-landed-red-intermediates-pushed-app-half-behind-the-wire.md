@@ -6,10 +6,10 @@ Nothing in here is researched beyond what this run touched or tripped over.
 
 ## Tree state at report time
 
-| Repo        | `HEAD`       | `origin/main` (Forgejo) | `github/main` | Working tree | Last whole-gate proof on record                                                                                                   |
-| ----------- | ------------ | ----------------------- | ------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| webphone-android | `a943bd7` | `a943bd7` (equal)       | `e0787d9` (lagging) | CLEAN        | `.gate-last-green`: GREEN at `ff807fc`, 06:19 CET, 218 `@Test`, 339 JUnit cases. `a943bd7` differs from `ff807fc` by that marker file only |
-| webphone    | `2b6860ba`   | `2b6860ba` (equal)       | `1a376563` (lagging) | CLEAN        | WHOLE `go test -count=1 ./...` GREEN at `2b6860ba` (14:38, 38 packages, 0 FAIL); `format-check.sh` and `changelog-guard.sh` green. `buildflow`, the docs battery and `nix flake check` NOT run                                                           |
+| Repo             | `HEAD`     | `origin/main` (Forgejo) | `github/main`        | Working tree | Last whole-gate proof on record                                                                                                                                                                |
+| ---------------- | ---------- | ----------------------- | -------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| webphone-android | `a943bd7`  | `a943bd7` (equal)       | `e0787d9` (lagging)  | CLEAN        | `.gate-last-green`: GREEN at `ff807fc`, 06:19 CET, 218 `@Test`, 339 JUnit cases. `a943bd7` differs from `ff807fc` by that marker file only                                                     |
+| webphone         | `2b6860ba` | `2b6860ba` (equal)      | `1a376563` (lagging) | CLEAN        | WHOLE `go test -count=1 ./...` GREEN at `2b6860ba` (14:38, 38 packages, 0 FAIL); `format-check.sh` and `changelog-guard.sh` green. `buildflow`, the docs battery and `nix flake check` NOT run |
 
 - **I committed nothing and pushed nothing in either repo.** The
   auto-commit daemon committed every intermediate of mine and pushed it
@@ -23,12 +23,12 @@ This run added a THIRD secret to the handoff on the server side (the
 proof, see "Design decisions" below). The app half still speaks the
 two-secret contract of the previous report.
 
-| Hop                                                         | Server on webphone `main` (`2b6860ba`)                             | App on `main` (`a943bd7`)                          | Match |
-| ----------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------- | ----- |
-| `GET /api/auth/oauth2/shell` → 204 / styled 404             | yes                                                                | yes (`probeSignInHandoff`)                         | yes   |
-| `GET /api/auth/oauth2/begin?shell=android&app_state=<nonce>` | refuses with 400 unless a well-formed `proof` is present too       | sends NO `proof`                                   | NO    |
-| return link `cloud.larsartmann.webphone://auth/finish?app_state=…&ticket=…` | emits it                                                   | parses it (`DeepLinkTarget.SignInReturn`)          | yes   |
-| `GET /api/auth/oauth2/finish?ticket=…`                        | needs `X-WebPhone-Shell: android` AND `X-WebPhone-Shell-Proof: <proof>` (403 without the proof) | sends the shell header only         | NO    |
+| Hop                                                                         | Server on webphone `main` (`2b6860ba`)                                                          | App on `main` (`a943bd7`)                 | Match |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------- | ----- |
+| `GET /api/auth/oauth2/shell` → 204 / styled 404                             | yes                                                                                             | yes (`probeSignInHandoff`)                | yes   |
+| `GET /api/auth/oauth2/begin?shell=android&app_state=<nonce>`                | refuses with 400 unless a well-formed `proof` is present too                                    | sends NO `proof`                          | NO    |
+| return link `cloud.larsartmann.webphone://auth/finish?app_state=…&ticket=…` | emits it                                                                                        | parses it (`DeepLinkTarget.SignInReturn`) | yes   |
+| `GET /api/auth/oauth2/finish?ticket=…`                                      | needs `X-WebPhone-Shell: android` AND `X-WebPhone-Shell-Proof: <proof>` (403 without the proof) | sends the shell header only               | NO    |
 
 So today's app against today's server gets a 400 page in the browser tab
 on every Pocket ID tap. It is invisible on the live stack only because
@@ -51,25 +51,25 @@ question 1 of the previous report: the server half was to be implemented
 directly, not filed as an issue.
 
 1. 06:10 to 06:19 — ran the WHOLE app gate on `ff807fc` as an early
-    warning pass: GREEN, all nine steps.
+   warning pass: GREEN, all nine steps.
 2. 06:10 to 09:20 — read the server's SSO surface, its test suite, the
-    repo doctrine (`AGENTS.md`, error-family rules, changelog guard,
-    depth budget, error registry) and the auto-commit daemon's trigger
-    logic. Designed the server half.
+   repo doctrine (`AGENTS.md`, error-family rules, changelog guard,
+   depth budget, error registry) and the auto-commit daemon's trigger
+   logic. Designed the server half.
 3. 09:22 to 09:46 — wrote the handoff into `internal/server/auth`, found
-    the depth budget red (`server/auth` 1606 hand-written LOC against the
-    1500 ceiling) and an error-registry drift, and carved the non-HTTP
-    half out into a new package `internal/sso/handoff`.
+   the depth budget red (`server/auth` 1606 hand-written LOC against the
+   1500 ceiling) and an error-registry drift, and carved the non-HTTP
+   half out into a new package `internal/sso/handoff`.
 4. 09:46 to 10:38 — registered the routes, wrote the ledger unit tests
-    and the handler tests, took them red to green, added the CHANGELOG
-    entry, regenerated `docs/error-contract.md`.
+   and the handler tests, took them red to green, added the CHANGELOG
+   entry, regenerated `docs/error-contract.md`.
 5. 10:38 — started the full `go test ./...` plus `format-check.sh` plus
-    `changelog-guard.sh` in the background. The session was interrupted
-    before it reported; `/tmp/wp-research/` (where every log of this run
-    lived) no longer exists, so those three verdicts are LOST.
+   `changelog-guard.sh` in the background. The session was interrupted
+   before it reported; `/tmp/wp-research/` (where every log of this run
+   lived) no longer exists, so those three verdicts are LOST.
 6. 14:30 — resumed only to capture this report. The same three checks
-    were restarted into `/var/tmp/wp-status/` (durable) and finished at
-    14:38: all three green at the tip.
+   were restarted into `/var/tmp/wp-status/` (durable) and finished at
+   14:38: all three green at the tip.
 
 ## Design decisions this run made (all on the server side)
 
@@ -224,9 +224,9 @@ what this run added:
      (cookie-count assertions that ignored the CSRF middleware's cookie;
      observed during the run, not re-checked per commit).
    - `6986b8c5`, `2b6860ba` (10:34 to 10:38): green.
-   That is a 65-minute red window (09:29:22 to 10:34:48) on the repo the
-   consuming stack rides. Whether CI or the `main-red-watch` observer
-   filed anything for it I did not check.
+     That is a 65-minute red window (09:29:22 to 10:34:48) on the repo the
+     consuming stack rides. Whether CI or the `main-red-watch` observer
+     filed anything for it I did not check.
 2. **I changed a cross-repo wire contract on one side only.** The proof
    is a real security improvement (a caught return link becomes worthless)
    and it is cheap now because nothing is deployed, but the app half was
@@ -296,39 +296,39 @@ what this run added:
 
 ## Verification ledger
 
-| Claim                                                                                   | Status at report time      | Evidence                                                                                               |
-| --------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| App whole gate GREEN on the app half (tree `ff807fc` = `a943bd7` minus the marker file)  | PROVEN                     | `.gate-last-green` at `a943bd7`; the run printed `=== GATE GREEN ===`, exit 0 (its log in `/tmp` is gone) |
-| App emulator train on this tree                                                         | NOT RUN                    |                                                                                                        |
-| webphone `go build ./...` at the tip                                                     | PROVEN (10:30, tree one formatting-only commit before the tip) | observed `BUILD-OK`                                                                     |
-| webphone `go vet` on `internal/server/...` and `internal/sso/...`                       | PROVEN (same tree)         | observed `VET-OK`                                                                                      |
-| webphone `internal/arch`, `internal/sso`, `internal/sso/handoff` tests                  | PROVEN (same tree)         | observed `ok` for all three packages                                                                   |
-| webphone `internal/server -run 'SSO\|Handoff\|Shell'`                                   | PROVEN (tree `2d4c6ab3` content plus the cookie-count fix) | 27 PASS, 0 FAIL                                                                       |
-| webphone whole `go test -count=1 ./...` at the tip                                       | PROVEN (14:38, re-run)    | exit 0, 38 `ok` packages, 0 FAIL; `/var/tmp/wp-status/gotest-full.log`                                  |
-| webphone `scripts/format-check.sh`, `scripts/changelog-guard.sh`                        | PROVEN (14:38, re-run)    | both exit 0 (`changelog-guard: PASS`); `/var/tmp/wp-status/fmtcheck.log`, `clguard.log`              |
-| webphone `buildflow`, `scripts/docs-gates.sh --check`, `nix flake check`                | NOT RUN                    |                                                                                                        |
-| Per-commit build/arch/sso verdicts of the eleven pushed daemon commits                  | PROVEN (14:41)             | table below; `/var/tmp/wp-status/commit-check.log`                                                     |
-| CI runs or watcher issues caused by the red window                                       | NOT CHECKED                |                                                                                                        |
-| The browser hop itself (Chrome follows a 303 to the private scheme and launches the app) | UNPROVEN                   | design inference only                                                                                  |
+| Claim                                                                                    | Status at report time                                          | Evidence                                                                                                  |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| App whole gate GREEN on the app half (tree `ff807fc` = `a943bd7` minus the marker file)  | PROVEN                                                         | `.gate-last-green` at `a943bd7`; the run printed `=== GATE GREEN ===`, exit 0 (its log in `/tmp` is gone) |
+| App emulator train on this tree                                                          | NOT RUN                                                        |                                                                                                           |
+| webphone `go build ./...` at the tip                                                     | PROVEN (10:30, tree one formatting-only commit before the tip) | observed `BUILD-OK`                                                                                       |
+| webphone `go vet` on `internal/server/...` and `internal/sso/...`                        | PROVEN (same tree)                                             | observed `VET-OK`                                                                                         |
+| webphone `internal/arch`, `internal/sso`, `internal/sso/handoff` tests                   | PROVEN (same tree)                                             | observed `ok` for all three packages                                                                      |
+| webphone `internal/server -run 'SSO\|Handoff\|Shell'`                                    | PROVEN (tree `2d4c6ab3` content plus the cookie-count fix)     | 27 PASS, 0 FAIL                                                                                           |
+| webphone whole `go test -count=1 ./...` at the tip                                       | PROVEN (14:38, re-run)                                         | exit 0, 38 `ok` packages, 0 FAIL; `/var/tmp/wp-status/gotest-full.log`                                    |
+| webphone `scripts/format-check.sh`, `scripts/changelog-guard.sh`                         | PROVEN (14:38, re-run)                                         | both exit 0 (`changelog-guard: PASS`); `/var/tmp/wp-status/fmtcheck.log`, `clguard.log`                   |
+| webphone `buildflow`, `scripts/docs-gates.sh --check`, `nix flake check`                 | NOT RUN                                                        |                                                                                                           |
+| Per-commit build/arch/sso verdicts of the eleven pushed daemon commits                   | PROVEN (14:41)                                                 | table below; `/var/tmp/wp-status/commit-check.log`                                                        |
+| CI runs or watcher issues caused by the red window                                       | NOT CHECKED                                                    |                                                                                                           |
+| The browser hop itself (Chrome follows a 303 to the private scheme and launches the app) | UNPROVEN                                                       | design inference only                                                                                     |
 
 Per-commit re-check of the eleven daemon commits this run caused (each
 exported with `git archive`, then `go build ./...`, `go test
 ./internal/arch/`, `go test ./internal/sso/...`; the server package was
 NOT re-run per commit):
 
-| Commit       | Time     | Build | `internal/arch`                 | `internal/sso/...`                    |
-| ------------ | -------- | ----- | ------------------------------- | ------------------------------------- |
-| `45dea6e4`   | 09:29:22 | OK    | RED (depth budget, registry)    | ok                                    |
-| `cc6216ba`   | 09:34:44 | OK    | RED (depth budget, registry)    | ok                                    |
-| `ea23eff5`   | 09:38:04 | OK    | RED (depth budget, registry)    | ok                                    |
-| `80a1ee46`   | 09:42:05 | OK    | RED (depth budget, registry)    | ok                                    |
-| `b334ddef`   | 09:46:42 | OK    | RED (registry)                  | ok                                    |
-| `3bc05423`   | 09:52:31 | OK    | ok                              | RED (1 `sso/handoff` test)            |
-| `2d4c6ab3`   | 10:09:54 | OK    | ok                              | RED (2 `sso/handoff` tests)           |
-| `22f0857b`   | 10:23:58 | OK    | ok                              | RED (2 `sso/handoff` tests)           |
-| `ed9925df`   | 10:29:51 | OK    | ok                              | RED (1 `sso/handoff` test)            |
-| `6986b8c5`   | 10:34:48 | OK    | ok                              | ok                                    |
-| `2b6860ba`   | 10:38:51 | OK    | ok                              | ok (and the whole suite, see above)   |
+| Commit     | Time     | Build | `internal/arch`              | `internal/sso/...`                  |
+| ---------- | -------- | ----- | ---------------------------- | ----------------------------------- |
+| `45dea6e4` | 09:29:22 | OK    | RED (depth budget, registry) | ok                                  |
+| `cc6216ba` | 09:34:44 | OK    | RED (depth budget, registry) | ok                                  |
+| `ea23eff5` | 09:38:04 | OK    | RED (depth budget, registry) | ok                                  |
+| `80a1ee46` | 09:42:05 | OK    | RED (depth budget, registry) | ok                                  |
+| `b334ddef` | 09:46:42 | OK    | RED (registry)               | ok                                  |
+| `3bc05423` | 09:52:31 | OK    | ok                           | RED (1 `sso/handoff` test)          |
+| `2d4c6ab3` | 10:09:54 | OK    | ok                           | RED (2 `sso/handoff` tests)         |
+| `22f0857b` | 10:23:58 | OK    | ok                           | RED (2 `sso/handoff` tests)         |
+| `ed9925df` | 10:29:51 | OK    | ok                           | RED (1 `sso/handoff` test)          |
+| `6986b8c5` | 10:34:48 | OK    | ok                           | ok                                  |
+| `2b6860ba` | 10:38:51 | OK    | ok                           | ok (and the whole suite, see above) |
 
 ## f) Next (ordered: contract parity first, then proofs, then docs)
 
