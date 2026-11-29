@@ -449,6 +449,6 @@ release)
 		  - reachable only on the home LAN or the NetBird VPN
 		After that, every release here is an update prompt on the phone.
 	EOF
-    [ "$POST_PUBLISH" = "1" ] && bump patch
+    if [ "$POST_PUBLISH" = "1" ]; then bump patch; fi
     ;;
 esac
