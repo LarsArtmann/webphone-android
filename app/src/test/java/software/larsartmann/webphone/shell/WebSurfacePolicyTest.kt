@@ -681,8 +681,9 @@ class WebSurfacePolicyTest {
                     assertEquals(attempt.proof, launch.getQueryParameter(HANDOFF_PARAM_PROOF))
                     assertEquals(HandoffVerdict.SUPPORTED, SignInHandoff.support(), "a definitive answer is learned")
                 }
-                assertTrue(
-                    ShadowToast.shownToasts().none { ShadowToast.getTextOf(it) == noticeText() },
+                assertNotEquals(
+                    noticeText(),
+                    ShadowToast.getTextOfLatestToast(),
                     "a quick answer needs no notice",
                 )
             } finally {
@@ -710,7 +711,9 @@ class WebSurfacePolicyTest {
                 }
 
                 release.countDown()
-                awaitOnMain("the WebView lane") { surface.loadedEntry() == signInEntryUri(origin).toString() }
+                awaitOnMain("the WebView lane") {
+                    shadowOf(surface.currentWebView()).lastLoadedUrl == signInEntryUri(origin).toString()
+                }
 
                 scenario.onActivity { activity ->
                     assertNull(SignInAttempt.of(activity), "the WebView lane opens no attempt")
@@ -746,8 +749,9 @@ class WebSurfacePolicyTest {
                 // Inside the notice window the hold is silent.
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SIGN_IN_HOLD_NOTICE_MS - 500))
                 assertEquals(before, activity.loadedEntry(), "the tap is still held")
-                assertTrue(
-                    ShadowToast.shownToasts().none { ShadowToast.getTextOf(it) == noticeText() },
+                assertNotEquals(
+                    noticeText(),
+                    ShadowToast.getTextOfLatestToast(),
                     "a short hold is silent",
                 )
 

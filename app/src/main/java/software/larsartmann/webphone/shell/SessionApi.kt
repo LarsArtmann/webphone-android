@@ -325,7 +325,7 @@ object SessionApi {
      *  return link holds the ticket and nothing else). A claim outside the
      *  stack's shape is never presented at all: it cannot have come from
      *  the stack. */
-    fun redeemSignInHandoff(claim: HandoffClaim): HandoffRedemption {
+    internal fun redeemSignInHandoff(claim: HandoffClaim): HandoffRedemption {
         if (!HANDOFF_TOKEN_SHAPE.matches(claim.ticket) || !HANDOFF_TOKEN_SHAPE.matches(claim.proof)) {
             Log.w(TAG, "sign-in handoff: claim outside the stack's shape: not presented")
             return HandoffRedemption.Failed
