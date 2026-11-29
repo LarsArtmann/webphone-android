@@ -750,6 +750,24 @@ tracked in TODO_LIST.
   fingerprints for assetlinks by hand — `scripts/assetlinks.sh`
   discovers the real keystore and REFUSES to emit when its cert
   doesn't match the built APK's (apksigner cross-check).
+- **The sign-in handoff is CAPABILITY-GATED, never assumed (2026-11-29)**:
+  the begin hop's lane is chosen by what the stack ADVERTISES
+  (`GET /api/auth/oauth2/shell`: 204 = the browser lane, 404 = the WebView
+  detour). `SignInHandoff` keeps only a DEFINITIVE verdict per origin
+  (`HandoffVerdict`); an UNREACHABLE probe is never stored, because a
+  tunnel flap at the signed-out resume would otherwise steer a later tap
+  into the WebView lane, the one lane a passkey-only IdP cannot finish.
+  A tap during an outstanding probe is HELD (consumed, 5 s bound, notice
+  after 1 s, Back abandons it), and one `Deferred` ask is shared by every
+  caller. The return link carries the attempt's nonce and the stack's
+  ticket; the PROOF travels only on begin and on the redemption
+  (`HandoffClaim` is the one shape `redeemSignInHandoff` accepts). The
+  wire names are pinned by `sso-handoff.json` (server renders, app
+  vendors, `WireContractTest` decodes through the real intake); the
+  contract record with the proof ledger is
+  `docs/drafts/2026-11-28_webphone-oidc-shell-handoff.md`. The live
+  stack must be deployed from a webphone build that carries the server
+  half before the lane can ever open.
 - **App-link resolution reality (R02 train, 2026-10-27)**: until the
   server serves `assetlinks.json` and verification flips, an IMPLICIT
   `https://pbx.artmann.tech/…` VIEW intent resolves to CHROME

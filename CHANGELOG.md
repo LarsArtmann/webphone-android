@@ -10,8 +10,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.2.3] - 2026-11-29
+
 ### Added
 
+- Sign-in through the system browser (the Pocket ID handoff): Pocket ID
+  is passkey-only and a WebView cannot perform its WebAuthn ceremony,
+  so the in-shell login could never complete. When the stack advertises
+  the handoff (`GET /api/auth/oauth2/shell` answers 204), tapping the
+  island's sign-in opens the begin hop in the default browser; the
+  stack finishes the login there and bounces a one-time ticket to
+  `cloud.larsartmann.webphone://auth/finish`, and the shell trades it
+  for its own session (`GET /api/auth/oauth2/finish`). A stack that
+  does not advertise it (404) keeps the in-shell lane, so nothing
+  changes until the stack is updated. Each attempt carries a secret
+  proof the shell presents on the trade, so an app that catches the
+  return link cannot spend the ticket; a return link the shell did not
+  start, an expired or already-used ticket and a refused trade each get
+  their own sentence. While the stack's answer is outstanding a tap
+  waits up to five seconds (a notice after one second, Back cancels).
+  The wire names are pinned across both repos by
+  `sso-handoff.json` (`WireContractTest`); the contract record is
+  `docs/drafts/2026-11-28_webphone-oidc-shell-handoff.md`. Requires a
+  webphone release that includes the server half.
 - Android Lint is part of the build gate with warnings fatal
   (`lint {}` in `app/build.gradle.kts`), and its version-drift findings
   print as a version-lag report
