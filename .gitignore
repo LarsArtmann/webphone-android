@@ -78,6 +78,9 @@ venv/
 cython_debug/
 .coverage
 htmlcov/
+
+## Kotlin and gradle
+out/
 # <<< buildflow-managed (.gitignore) <<<
 
 .kotlin/
