@@ -138,11 +138,13 @@ object CallLayer {
 
     /** The signed-out verdict of one wire attempt (one hop off the
      *  coroutine so the pin drives it directly, no HTTP): the badge says
-     *  so, and the shell learns whether THIS stack speaks the sign-in
-     *  handoff. Learning here — on every resume that comes back
-     *  signed-out — puts the verdict in hand long before the user can
-     *  reach the login card, whose tap must decide SYNCHRONOUSLY which
-     *  lane takes the sign-in. */
+     *  so, and the shell asks whether THIS stack speaks the sign-in
+     *  handoff. Asking here, on every resume that comes back
+     *  signed-out, normally puts a verdict in hand long before the user
+     *  can reach the login card, whose tap must decide SYNCHRONOUSLY
+     *  which lane takes the sign-in. Only a definitive answer is kept
+     *  (see [SignInHandoff]): a probe that could not get through is
+     *  re-asked by the tap itself. */
     internal fun onSignedOut() {
         CallEngine.registrationWiringFailed()
         SignInHandoff.learnSupport()

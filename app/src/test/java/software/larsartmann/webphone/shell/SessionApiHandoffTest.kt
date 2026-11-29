@@ -11,27 +11,35 @@ import org.robolectric.annotation.Config
 import software.larsartmann.webphone.App
 import software.larsartmann.webphone.shell.SessionApi.HandoffRedemption
 import software.larsartmann.webphone.shell.SessionApi.HandoffSupport
+import software.larsartmann.webphone.shell.SessionApi.HandoffVerdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
  * The sign-in handoff's two HTTP seams against a scripted stack (the
- * wire contract webphone's `internal/server/auth/sso_handoff.go` owns,
- * exercised through the REAL client and the REAL cookie bridge):
+ * wire contract webphone's `internal/sso/handoff/handoff.go` owns, pinned
+ * byte for byte by the vendored fixture `wire/sso-handoff.json` in
+ * `WireContractTest`; here it is exercised through the REAL client and
+ * the REAL cookie bridge):
  *
  * - the capability probe: one GET whose status is the stack's whole
  *   answer (2xx speaks it, 404 never heard of it, anything else or a
- *   dead link is UNREACHABLE — never read as a verdict about the stack);
- * - the ticket redemption: one GET carrying the shell header, whose
- *   redirect is RETURNED for the WebView to land on and never followed,
- *   and whose session cookie lands in the shell's one cookie store.
+ *   dead link is UNREACHABLE: never read as a verdict about the stack,
+ *   and never one the shell keeps);
+ * - the ticket redemption: one GET carrying the shell header and the
+ *   proof header, whose redirect is RETURNED for the WebView to land on
+ *   and never followed, and whose session cookie lands in the shell's
+ *   one cookie store.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31, 34])
 class SessionApiHandoffTest {
     private lateinit var server: MockWebServer
     private val ticket = "t".repeat(43)
+    private val proof = "p".repeat(43)
+    private val claim = HandoffClaim(ticket = ticket, proof = proof)
 
     @Before
     fun pointTheSeamAtTheScriptedStack() {
@@ -56,7 +64,7 @@ class SessionApiHandoffTest {
             .addHeader("Location", landing)
             .apply { cookie?.let { addHeader("Set-Cookie", it) } }
 
-    private fun redeem(): HandoffRedemption = SessionApi.redeemSignInHandoff(ticket)
+    private fun redeem(claim: HandoffClaim = this.claim): HandoffRedemption = SessionApi.redeemSignInHandoff(claim)
 
     @Test
     fun `the capability classifier reads the stack's whole answer`() {
@@ -68,7 +76,17 @@ class SessionApiHandoffTest {
         assertEquals(
             List(unreachable.size) { HandoffSupport.UNREACHABLE },
             unreachable,
-            "only the stack's own 404 says no — anything else is a non-answer",
+            "only the stack's own 404 says no: anything else is a non-answer",
+        )
+    }
+
+    @Test
+    fun `only a definitive answer becomes something the shell keeps`() {
+        assertEquals(HandoffVerdict.SUPPORTED, SessionApi.handoffVerdictOf(HandoffSupport.SUPPORTED))
+        assertEquals(HandoffVerdict.UNSUPPORTED, SessionApi.handoffVerdictOf(HandoffSupport.UNSUPPORTED))
+        assertNull(
+            SessionApi.handoffVerdictOf(HandoffSupport.UNREACHABLE),
+            "a probe that could not get through is a fact about the link, never a verdict about the stack",
         )
     }
 
@@ -100,7 +118,7 @@ class SessionApiHandoffTest {
     }
 
     @Test
-    fun `redemption presents the ticket with the shell header and never follows the landing`() {
+    fun `redemption presents the claim with both headers and never follows the landing`() {
         server.enqueue(redirect("/", "webphone_session=ticket-session; Path=/; HttpOnly; Secure"))
         // Only a followed redirect would ever consume this one.
         server.enqueue(MockResponse().setResponseCode(500))
@@ -112,6 +130,7 @@ class SessionApiHandoffTest {
         assertEquals("GET", request.method)
         assertEquals("/api/auth/oauth2/finish?ticket=$ticket", request.path)
         assertEquals(HANDOFF_SHELL, request.getHeader(SessionApi.HANDOFF_SHELL_HEADER))
+        assertEquals(proof, request.getHeader(SessionApi.HANDOFF_PROOF_HEADER))
     }
 
     @Test
@@ -126,7 +145,7 @@ class SessionApiHandoffTest {
         val jar = CookieManager.getInstance().getCookie(App.origin)
         assertTrue(
             jar?.contains("webphone_session=ticket-session") == true,
-            "the island must boot signed-in on its next load — the jar holds: $jar",
+            "the island must boot signed-in on its next load; the jar holds: $jar",
         )
     }
 
@@ -138,10 +157,27 @@ class SessionApiHandoffTest {
     }
 
     @Test
+    fun `a foreign proof is the stack's own refusal and lands nothing`() {
+        // The server keeps a ticket presented without its proof alive for
+        // its rightful shell; the shell answers with a sentence of its
+        // own, never by loading whatever the stack said.
+        server.enqueue(MockResponse().setResponseCode(403))
+
+        assertEquals(HandoffRedemption.Refused, redeem())
+
+        assertNull(
+            CookieManager.getInstance().getCookie(App.origin),
+            "a refused redemption must land no cookie",
+        )
+    }
+
+    @Test
     fun `an answer outside the contract fails`() {
         val outside =
             listOf(
                 MockResponse().setResponseCode(400),
+                MockResponse().setResponseCode(429),
+                MockResponse().setResponseCode(500),
                 MockResponse().setResponseCode(303),
                 redirect("https://evil.example/"),
                 redirect("//evil.example/"),
@@ -158,7 +194,21 @@ class SessionApiHandoffTest {
     }
 
     @Test
-    fun `a ticket outside the stack's shape is never presented`() {
+    fun `the redemption classifier is the whole vocabulary`() {
+        assertEquals(HandoffRedemption.Landed("/"), SessionApi.handoffRedemptionFromAnswer(303, "/"))
+        assertEquals(
+            HandoffRedemption.Landed("/login?sso_error=stale"),
+            SessionApi.handoffRedemptionFromAnswer(303, "/login?sso_error=stale"),
+        )
+        assertEquals(HandoffRedemption.Refused, SessionApi.handoffRedemptionFromAnswer(403, null))
+        assertEquals(HandoffRedemption.Refused, SessionApi.handoffRedemptionFromAnswer(403, "/"))
+        assertEquals(HandoffRedemption.Failed, SessionApi.handoffRedemptionFromAnswer(303, "//evil.example"))
+        assertEquals(HandoffRedemption.Failed, SessionApi.handoffRedemptionFromAnswer(400, null))
+        assertEquals(HandoffRedemption.Failed, SessionApi.handoffRedemptionFromAnswer(null, "/"))
+    }
+
+    @Test
+    fun `a claim outside the stack's shape is never presented`() {
         val forged =
             listOf(
                 "",
@@ -169,9 +219,10 @@ class SessionApiHandoffTest {
                 "$ticket&extra=1",
             )
         for (bad in forged) {
-            assertEquals(HandoffRedemption.Failed, SessionApi.redeemSignInHandoff(bad), "'$bad'")
+            assertEquals(HandoffRedemption.Failed, redeem(HandoffClaim(bad, proof)), "ticket '$bad'")
+            assertEquals(HandoffRedemption.Failed, redeem(HandoffClaim(ticket, bad)), "proof '$bad'")
         }
-        assertEquals(0, server.requestCount, "a forged ticket never leaves the shell")
+        assertEquals(0, server.requestCount, "a forged claim never leaves the shell")
     }
 
     @Test

@@ -78,4 +78,6 @@
     <string name="switch_network">Could not reach the server — try again</string>
     <string name="switch_other">The server declined the switch</string>
     <string name="signin_handoff_failed">Couldn\'t finish signing in — the phone system didn\'t answer. Nothing changed: check your connection and try again.</string>
+    <string name="signin_handoff_refused">Couldn\'t finish signing in: the phone system refused this attempt because it belongs to a different sign-in. Nothing changed: start the sign-in again.</string>
+    <string name="signin_checking">Checking whether your browser can finish this sign-in…</string>
 </resources>

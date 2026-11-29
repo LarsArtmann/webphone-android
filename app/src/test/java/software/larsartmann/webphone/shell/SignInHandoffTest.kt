@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -21,6 +22,7 @@ import org.robolectric.annotation.Config
 import software.larsartmann.webphone.App
 import software.larsartmann.webphone.call.CallEngine
 import software.larsartmann.webphone.shell.SessionApi.HandoffSupport
+import software.larsartmann.webphone.shell.SessionApi.HandoffVerdict
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
@@ -35,13 +37,14 @@ import kotlin.test.assertTrue
  * The sign-in handoff's own seams (Robolectric for Uri, prefs and the
  * package manager; the wire and the browser are stand-ins): the attempt
  * lifecycle (open, echo, single use, TTL, stack), the nonce fence against
- * a forged return link, the per-origin capability verdict, the real
+ * a forged return link, the proof every attempt is bound to, what the
+ * shell may learn about a stack (definitive answers only), the real
  * browser launcher, and the manifest pairing of the return address.
  *
- * The attempt has NO in-memory form — a return link is always matched
- * against prefs — so a process kill during the dance (the shell sits
- * behind the browser) costs the user nothing; that is why every test
- * here goes through begin/takeTicket and never pokes a field.
+ * The attempt has NO in-memory form: a return link is always matched
+ * against prefs, so a process kill during the dance (the shell sits
+ * behind the browser) costs the user nothing. That is why every test
+ * here goes through begin/claimReturnLink and never pokes a field.
  *
  * The shell stays unwired: this class names MainActivity (the manifest
  * pin), and the wire path would phone the live stack.
@@ -68,7 +71,7 @@ class SignInHandoffTest {
         // One classloader per test CLASS: a sibling's attempt and verdict
         // must not leak. A verdict for another origin reads as UNKNOWN.
         SignInAttempt.of(context)?.drop(context)
-        SignInHandoff.teach("https://stale.invalid", HandoffSupport.UNSUPPORTED)
+        SignInHandoff.teach("https://stale.invalid", HandoffVerdict.UNSUPPORTED)
     }
 
     @After
@@ -78,77 +81,109 @@ class SignInHandoffTest {
 
     private fun entry(): Uri = signInEntryUri(origin)
 
-    /** Open an attempt and answer its nonce. */
-    private fun openAttempt(): String {
+    /** Open an attempt and hand back what the shell saved for it. */
+    private fun openAttempt(): SignInAttempt {
         assertTrue(SignInHandoff.begin(context, entry()), "a browser stand-in always takes the entry")
-        return assertNotNull(SignInAttempt.of(context), "the hand-off opens an attempt").nonce
+        return assertNotNull(SignInAttempt.of(context), "the hand-off opens an attempt")
     }
 
     @Test
-    fun `begin hands the entry to the browser marked with a fresh nonce`() {
-        val nonce = openAttempt()
+    fun `begin hands the entry to the browser marked with a fresh nonce and proof`() {
+        val attempt = openAttempt()
 
         val launch = opened.single()
         assertEquals("https", launch.scheme)
         assertEquals("pbx.artmann.tech", launch.host)
         assertEquals(SessionApi.SIGN_IN_ENTRY_PATH, launch.path)
         assertEquals(HANDOFF_SHELL, launch.getQueryParameter(SessionApi.HANDOFF_PARAM_SHELL))
-        assertEquals(nonce, launch.getQueryParameter(HANDOFF_PARAM_APP_STATE))
-        assertTrue(HANDOFF_TOKEN_SHAPE.matches(nonce), "the nonce is inside the stack's accepted shape")
-        assertEquals(SignInAttempt(nonce, origin, clock), SignInAttempt.of(context))
+        assertEquals(attempt.nonce, launch.getQueryParameter(HANDOFF_PARAM_APP_STATE))
+        assertEquals(attempt.proof, launch.getQueryParameter(HANDOFF_PARAM_PROOF))
+        assertTrue(HANDOFF_TOKEN_SHAPE.matches(attempt.nonce), "the nonce is inside the stack's accepted shape")
+        assertTrue(HANDOFF_TOKEN_SHAPE.matches(attempt.proof), "the proof is inside the stack's accepted shape")
+        assertNotEquals(attempt.nonce, attempt.proof, "two secrets, never one wearing two hats")
+        assertEquals(attempt, SignInAttempt.of(context))
+        assertEquals(
+            setOf(SessionApi.HANDOFF_PARAM_SHELL, HANDOFF_PARAM_APP_STATE, HANDOFF_PARAM_PROOF),
+            launch.queryParameterNames,
+            "exactly the three names the begin hop speaks",
+        )
     }
 
     @Test
     fun `begin keeps the entry's own query and supersedes an open attempt`() {
         val withQuery = Uri.parse("$origin${SessionApi.SIGN_IN_ENTRY_PATH}?next=%2Fmessages")
         SignInHandoff.begin(context, withQuery)
-        val first = SignInAttempt.of(context)!!.nonce
+        val first = assertNotNull(SignInAttempt.of(context))
         SignInHandoff.begin(context, withQuery)
-        val second = SignInAttempt.of(context)!!.nonce
+        val second = assertNotNull(SignInAttempt.of(context))
 
-        assertNotEquals(first, second, "every attempt opens with its own nonce")
+        assertNotEquals(first.nonce, second.nonce, "every attempt opens with its own nonce")
+        assertNotEquals(first.proof, second.proof, "and its own proof")
         val launch = opened.last()
         assertEquals("/messages", launch.getQueryParameter("next"), "the entry's own query survives")
-        assertEquals(second, launch.getQueryParameter(HANDOFF_PARAM_APP_STATE))
+        assertEquals(second.nonce, launch.getQueryParameter(HANDOFF_PARAM_APP_STATE))
+        assertEquals(second.proof, launch.getQueryParameter(HANDOFF_PARAM_PROOF))
     }
 
     @Test
-    fun `a return link is matched against the attempt on disk and yields its ticket exactly once`() {
-        val nonce = openAttempt()
+    fun `a return link is matched against the attempt on disk and yields its claim exactly once`() {
+        val attempt = openAttempt()
         val ticket = "t".repeat(43)
 
-        assertEquals(ticket, SignInHandoff.takeTicket(context, ticket, nonce))
+        assertEquals(
+            HandoffClaim(ticket = ticket, proof = attempt.proof),
+            SignInHandoff.claimReturnLink(context, ticket, attempt.nonce),
+            "the ticket leaves together with the proof its dance began with",
+        )
         assertNull(
-            SignInHandoff.takeTicket(context, ticket, nonce),
+            SignInHandoff.claimReturnLink(context, ticket, attempt.nonce),
             "single use: the ticket dies with its attempt, redeemed or not",
         )
         assertNull(SignInAttempt.of(context), "the attempt is closed by the redemption")
     }
 
     @Test
-    fun `a forged return link never yields a ticket and never voids the dance`() {
-        val nonce = openAttempt()
+    fun `a forged return link never yields a claim and never voids the dance`() {
+        val attempt = openAttempt()
         val ticket = "t".repeat(43)
 
-        assertNull(SignInHandoff.takeTicket(context, ticket, "n".repeat(43)), "a foreign nonce")
-        assertNull(SignInHandoff.takeTicket(context, ticket, null), "no nonce")
+        assertNull(SignInHandoff.claimReturnLink(context, ticket, "n".repeat(43)), "a foreign nonce")
         assertNotNull(SignInAttempt.of(context), "a forged link leaves the open attempt alone")
-        assertEquals(ticket, SignInHandoff.takeTicket(context, ticket, nonce), "the real link still lands afterwards")
+        assertEquals(
+            HandoffClaim(ticket, attempt.proof),
+            SignInHandoff.claimReturnLink(context, ticket, attempt.nonce),
+            "the real link still lands afterwards",
+        )
     }
 
     @Test
     fun `a return link without an attempt is ignored`() {
-        assertNull(SignInHandoff.takeTicket(context, "t".repeat(43), "n".repeat(43)))
+        assertNull(SignInHandoff.claimReturnLink(context, "t".repeat(43), "n".repeat(43)))
         assertTrue(opened.isEmpty(), "nothing is opened by a link nobody asked for")
     }
 
     @Test
+    fun `an attempt saved without its proof is no attempt`() {
+        // The proof is what the stack demands of the redemption: an
+        // attempt that cannot present it can never complete, so it must
+        // not pose as open either.
+        context.getSharedPreferences("webphone-signin-handoff", Context.MODE_PRIVATE).edit {
+            putString("nonce", "n".repeat(43))
+            putString("origin", origin)
+            putLong("issued_at_ms", clock)
+        }
+
+        assertNull(SignInAttempt.of(context))
+        assertNull(SignInHandoff.claimReturnLink(context, "t".repeat(43), "n".repeat(43)))
+    }
+
+    @Test
     fun `an attempt dies with its stack`() {
-        val nonce = openAttempt()
+        val attempt = openAttempt()
         App.origin = otherOrigin
 
         assertNull(
-            SignInHandoff.takeTicket(context, "t".repeat(43), nonce),
+            SignInHandoff.claimReturnLink(context, "t".repeat(43), attempt.nonce),
             "never redeem on a stack switched away from",
         )
         assertNull(SignInAttempt.of(context), "the stale attempt is dropped")
@@ -156,21 +191,27 @@ class SignInHandoffTest {
 
     @Test
     fun `an attempt outlives the stack's own attempt cookies by nothing`() {
-        val nonce = openAttempt()
+        val attempt = openAttempt()
         val ticket = "t".repeat(43)
 
         clock += 10 * 60 * 1000L
-        assertEquals(ticket, SignInHandoff.takeTicket(context, ticket, nonce), "the last instant inside the TTL")
+        assertNotNull(SignInHandoff.claimReturnLink(context, ticket, attempt.nonce), "the last instant inside the TTL")
 
-        openAttempt()
+        val next = openAttempt()
         clock += 10 * 60 * 1000L + 1
-        assertNull(SignInHandoff.takeTicket(context, ticket, SignInAttempt.of(context)!!.nonce), "one instant past it")
+        assertNull(SignInHandoff.claimReturnLink(context, ticket, next.nonce), "one instant past it")
         assertNull(SignInAttempt.of(context))
     }
 
     @Test
     fun `the attempt verdict is pure`() {
-        val attempt = SignInAttempt("n".repeat(43), origin, issuedAtMs = 1_000L)
+        val attempt =
+            SignInAttempt(
+                nonce = "n".repeat(43),
+                proof = "p".repeat(43),
+                origin = origin,
+                issuedAtMs = 1_000L,
+            )
         assertEquals(ReturnVerdict.ACCEPTED, attempt.verdictFor(origin, "n".repeat(43), nowMs = 1_000L))
         assertEquals(
             ReturnVerdict.ACCEPTED,
@@ -183,7 +224,6 @@ class SignInHandoffTest {
         )
         assertEquals(ReturnVerdict.OTHER_STACK, attempt.verdictFor(otherOrigin, "n".repeat(43), 1_000L))
         assertEquals(ReturnVerdict.OTHER_ATTEMPT, attempt.verdictFor(origin, "x".repeat(43), 1_000L))
-        assertEquals(ReturnVerdict.OTHER_ATTEMPT, attempt.verdictFor(origin, null, 1_000L))
     }
 
     @Test
@@ -194,7 +234,7 @@ class SignInHandoffTest {
 
             SignInHandoff.learnSupport()
             assertEquals(HandoffSupport.SUPPORTED, withTimeout(5_000) { SignInHandoff.awaitSupport() })
-            assertEquals(HandoffSupport.SUPPORTED, SignInHandoff.support())
+            assertEquals(HandoffVerdict.SUPPORTED, SignInHandoff.support())
 
             App.origin = otherOrigin
             assertNull(
@@ -221,10 +261,39 @@ class SignInHandoffTest {
 
             assertEquals(HandoffSupport.UNREACHABLE, withTimeout(5_000) { SignInHandoff.awaitSupport() })
             assertEquals(1, probes, "concurrent asks share one probe")
+            assertNull(SignInHandoff.support(), "a probe that died taught the shell nothing")
         }
 
     @Test
-    fun `a signed-out wire attempt learns the stack's handoff support`() =
+    fun `a transient answer is never kept and never steers a later tap`() =
+        runBlocking {
+            val entry = entry()
+            // The signed-out resume's probe runs into a tunnel flap.
+            SignInHandoff.probe = { HandoffSupport.UNREACHABLE }
+            SignInHandoff.learnSupport()
+            assertEquals(HandoffSupport.UNREACHABLE, withTimeout(5_000) { SignInHandoff.awaitSupport() })
+
+            assertNull(SignInHandoff.support(), "UNREACHABLE says nothing about the stack, so nothing is learned")
+            assertEquals(
+                SignInLane.AWAIT_SUPPORT,
+                signInLane(entry, origin, SignInHandoff.support()),
+                "the next tap asks afresh instead of obeying the stale flap into the dead lane",
+            )
+
+            // Minutes later, on a healthy link, the tap's own ask answers.
+            var asks = 0
+            SignInHandoff.probe = {
+                asks++
+                HandoffSupport.SUPPORTED
+            }
+            assertEquals(HandoffSupport.SUPPORTED, withTimeout(5_000) { SignInHandoff.awaitSupport() }, "a FRESH probe")
+            assertEquals(1, asks, "the transient answer was not cached: the tap paid one ask")
+            assertEquals(HandoffVerdict.SUPPORTED, SignInHandoff.support())
+            assertEquals(SignInLane.BROWSER, signInLane(entry, origin, SignInHandoff.support()))
+        }
+
+    @Test
+    fun `a signed-out wire attempt asks about the stack's handoff support`() =
         runBlocking {
             SignInHandoff.probe = { HandoffSupport.SUPPORTED }
 
@@ -256,7 +325,9 @@ class SignInHandoffTest {
                 "browsers only claim VIEW intents with the BROWSABLE category",
             )
             assertEquals(SessionApi.SIGN_IN_ENTRY_PATH, started?.data?.path)
-            assertNotNull(SignInAttempt.of(activity))
+            val attempt = assertNotNull(SignInAttempt.of(activity))
+            assertEquals(attempt.nonce, started?.data?.getQueryParameter(HANDOFF_PARAM_APP_STATE))
+            assertEquals(attempt.proof, started?.data?.getQueryParameter(HANDOFF_PARAM_PROOF))
         } finally {
             controller.pause().stop().destroy()
         }

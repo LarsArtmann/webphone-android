@@ -95,8 +95,8 @@
                  id's larsartmann.software, which is not a registered
                  domain. Host + path are pinned so nothing but the
                  handoff can enter here. PAIRED with SignInHandoff's
-                 constants and webphone's AndroidShellFinishURL — change
-                 all or none. -->
+                 constants and webphone's handoff.AndroidFinishURL
+                 (internal/sso/handoff) — change all or none. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -10,15 +10,20 @@ import androidx.test.core.app.ActivityScenario
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import software.larsartmann.webphone.App
+import software.larsartmann.webphone.R
+import software.larsartmann.webphone.shell.SessionApi.HandoffVerdict
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -43,7 +48,7 @@ class WebSurfacePolicyTest {
         // must not leak into this one. A verdict for another origin reads
         // as UNKNOWN for the current one, and the probe seam must never
         // reach the real stack (a held tap re-asks it).
-        SignInHandoff.teach("https://stale.invalid", SessionApi.HandoffSupport.UNSUPPORTED)
+        SignInHandoff.teach("https://stale.invalid", HandoffVerdict.UNSUPPORTED)
         SignInHandoff.probe = { SessionApi.HandoffSupport.UNSUPPORTED }
         SignInHandoff.openBrowser = SignInHandoff::openInBrowser
     }
@@ -145,7 +150,7 @@ class WebSurfacePolicyTest {
                 // The DETOUR lane, stated, not inherited: this stack does
                 // not speak the sign-in handoff, so the begin hop is an
                 // ordinary same-origin navigation.
-                SignInHandoff.teach(origin, SessionApi.HandoffSupport.UNSUPPORTED)
+                SignInHandoff.teach(origin, HandoffVerdict.UNSUPPORTED)
                 val surface = activity.webSurface
                 val client = surface.currentWebView().webViewClient
                 drainStartedActivities(activity)
@@ -465,23 +470,41 @@ class WebSurfacePolicyTest {
         return opened
     }
 
-    /** The hold variant's probe: blocks until the test releases it, so
-     *  the verdict is the TEST's to time. */
-    private fun heldProbe(): CountDownLatch {
+    /** A probe that blocks until the test releases it and then answers
+     *  what the test chose: the stack's answer is the TEST's to time. */
+    private fun heldProbe(answer: SessionApi.HandoffSupport): CountDownLatch {
         val release = CountDownLatch(1)
         SignInHandoff.probe = {
             release.await(5, TimeUnit.SECONDS)
-            SessionApi.HandoffSupport.UNSUPPORTED
+            answer
         }
         return release
     }
+
+    /** Let a held tap's continuation land: the probe answers on IO and
+     *  posts back to this (main) thread, so the looper is pumped until
+     *  the condition holds. */
+    private fun awaitOnMain(
+        what: String,
+        condition: () -> Boolean,
+    ) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!condition() && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(condition(), "the shell never reached: $what")
+    }
+
+    private fun MainActivity.loadedEntry(): String? = shadowOf(webSurface.currentWebView()).lastLoadedUrl
 
     @Test
     fun `a stack that speaks the handoff sends the begin tap to the browser`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 App.origin = origin
-                SignInHandoff.teach(origin, SessionApi.HandoffSupport.SUPPORTED)
+                SignInHandoff.teach(origin, HandoffVerdict.SUPPORTED)
                 val opened = recordingBrowser()
                 val surface = activity.webSurface
                 val client = surface.currentWebView().webViewClient
@@ -489,7 +512,7 @@ class WebSurfacePolicyTest {
 
                 assertTrue(
                     client.shouldOverrideUrlLoading(surface.currentWebView(), FakeRequest(signInEntryUri(origin))),
-                    "the begin tap is consumed — the system browser takes it",
+                    "the begin tap is consumed: the system browser takes it",
                 )
 
                 val launch = opened.single()
@@ -497,10 +520,16 @@ class WebSurfacePolicyTest {
                 assertEquals("pbx.artmann.tech", launch.host)
                 assertEquals(SessionApi.SIGN_IN_ENTRY_PATH, launch.path)
                 assertEquals(HANDOFF_SHELL, launch.getQueryParameter(SessionApi.HANDOFF_PARAM_SHELL))
+                val attempt = assertNotNull(SignInAttempt.of(activity), "the launch opens the attempt it carries")
                 assertEquals(
-                    SignInAttempt.of(activity)?.nonce,
+                    attempt.nonce,
                     launch.getQueryParameter(HANDOFF_PARAM_APP_STATE),
                     "the launch carries the nonce of the attempt it opened",
+                )
+                assertEquals(
+                    attempt.proof,
+                    launch.getQueryParameter(HANDOFF_PARAM_PROOF),
+                    "and the proof its ticket will be bound to",
                 )
                 assertEquals(
                     before,
@@ -516,14 +545,14 @@ class WebSurfacePolicyTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 App.origin = origin
-                SignInHandoff.teach(origin, SessionApi.HandoffSupport.SUPPORTED)
+                SignInHandoff.teach(origin, HandoffVerdict.SUPPORTED)
                 recordingBrowser(answer = false)
                 val surface = activity.webSurface
                 val client = surface.currentWebView().webViewClient
 
                 assertFalse(
                     client.shouldOverrideUrlLoading(surface.currentWebView(), FakeRequest(signInEntryUri(origin))),
-                    "no browser took it — the WebView lane loads the entry after all",
+                    "no browser took it: the WebView lane loads the entry after all",
                 )
                 assertNull(SignInAttempt.of(activity), "a hand-off that never happened opens no attempt")
             }
@@ -539,14 +568,15 @@ class WebSurfacePolicyTest {
                 val surface = activity.webSurface
                 val client = surface.currentWebView().webViewClient
 
-                val verdicts = listOf(SessionApi.HandoffSupport.UNSUPPORTED, SessionApi.HandoffSupport.UNREACHABLE)
-                for (verdict in verdicts) {
-                    SignInHandoff.teach(origin, verdict)
-                    assertFalse(
-                        client.shouldOverrideUrlLoading(surface.currentWebView(), FakeRequest(signInEntryUri(origin))),
-                        "$verdict must load the begin hop in the WebView",
-                    )
-                }
+                // The only other learned verdict the lane classifier
+                // knows: the stack's own NO. (A probe that could not get
+                // through is never learned, so it can never reach this
+                // lane by the stale route; it holds the tap instead.)
+                SignInHandoff.teach(origin, HandoffVerdict.UNSUPPORTED)
+                assertFalse(
+                    client.shouldOverrideUrlLoading(surface.currentWebView(), FakeRequest(signInEntryUri(origin))),
+                    "UNSUPPORTED must load the begin hop in the WebView",
+                )
                 assertTrue(opened.isEmpty(), "no verdict but SUPPORTED may open a browser")
             }
         }
@@ -557,7 +587,7 @@ class WebSurfacePolicyTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 App.origin = origin
-                SignInHandoff.teach(origin, SessionApi.HandoffSupport.SUPPORTED)
+                SignInHandoff.teach(origin, HandoffVerdict.SUPPORTED)
                 val opened = recordingBrowser()
                 val surface = activity.webSurface
                 val client = surface.currentWebView().webViewClient
@@ -599,46 +629,62 @@ class WebSurfacePolicyTest {
     }
 
     @Test
-    fun `a tap before the stack answered waits for the verdict instead of guessing the lane`() {
+    fun `a tap before the stack answered waits for the answer instead of guessing the lane`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            val release = heldProbe()
-            var opened = mutableListOf<Uri>()
+            val release = heldProbe(SessionApi.HandoffSupport.SUPPORTED)
+            val opened = mutableListOf<Uri>()
             try {
                 scenario.onActivity { activity ->
                     App.origin = origin
-                    opened = recordingBrowser()
+                    SignInHandoff.openBrowser = { _, url ->
+                        opened += url
+                        true
+                    }
                     val surface = activity.webSurface
                     val client = surface.currentWebView().webViewClient
                     val web = surface.currentWebView()
-                    val entry = signInEntryUri(origin)
                     val before = shadowOf(web).lastLoadedUrl
 
                     assertTrue(
-                        client.shouldOverrideUrlLoading(web, FakeRequest(entry)),
-                        "the tap is consumed while the verdict is outstanding",
+                        client.shouldOverrideUrlLoading(web, FakeRequest(signInEntryUri(origin))),
+                        "the tap is consumed while the answer is outstanding",
                     )
                     assertTrue(
-                        client.shouldOverrideUrlLoading(web, FakeRequest(entry)),
+                        client.shouldOverrideUrlLoading(web, FakeRequest(signInEntryUri(origin))),
                         "a second tap during the hold is consumed too, never queued",
                     )
                     assertTrue(opened.isEmpty(), "no lane is chosen before the stack answers")
                     assertEquals(before, shadowOf(web).lastLoadedUrl, "the WebView is idle during the hold")
 
-                    // The stack answers. The held tap resumes on the main
-                    // thread — this one — once its continuation is posted.
-                    SignInHandoff.teach(origin, SessionApi.HandoffSupport.SUPPORTED)
+                    // Another caller asks while the probe is out (the
+                    // signed-out resume does exactly this): one probe is
+                    // in flight, so the tap must not stack a second.
+                    SignInHandoff.learnSupport()
                 }
-                shadowOf(Looper.getMainLooper()).idle()
+
+                // The stack answers. The held tap resumes on the main
+                // thread, this one, once its continuation is posted.
+                release.countDown()
+                awaitOnMain("the browser hand-off") { opened.isNotEmpty() }
 
                 assertEquals(1, opened.size, "exactly one hand-off for the held tap")
                 scenario.onActivity { activity ->
+                    val launch = opened.single()
                     assertEquals(
                         SessionApi.SIGN_IN_ENTRY_PATH,
-                        opened.single().path,
-                        "a SUPPORTED verdict takes the browser lane",
+                        launch.path,
+                        "a SUPPORTED answer takes the browser lane",
                     )
-                    assertNotNull(SignInAttempt.of(activity), "the held tap opens its attempt once handed over")
+                    val attempt =
+                        assertNotNull(SignInAttempt.of(activity), "the held tap opens its attempt once handed over")
+                    assertEquals(attempt.nonce, launch.getQueryParameter(HANDOFF_PARAM_APP_STATE))
+                    assertEquals(attempt.proof, launch.getQueryParameter(HANDOFF_PARAM_PROOF))
+                    assertEquals(HandoffVerdict.SUPPORTED, SignInHandoff.support(), "a definitive answer is learned")
                 }
+                assertTrue(
+                    ShadowToast.shownToasts().none { ShadowToast.getTextOf(it) == noticeText() },
+                    "a quick answer needs no notice",
+                )
             } finally {
                 release.countDown()
             }
@@ -648,28 +694,27 @@ class WebSurfacePolicyTest {
     @Test
     fun `a late no from the stack releases the held tap to the WebView lane`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            val release = heldProbe()
+            val release = heldProbe(SessionApi.HandoffSupport.UNSUPPORTED)
+            lateinit var surface: WebSurface
             try {
                 scenario.onActivity { activity ->
                     App.origin = origin
                     recordingBrowser()
-                    val surface = activity.webSurface
-                    val client = surface.currentWebView().webViewClient
+                    surface = activity.webSurface
                     assertTrue(
-                        client.shouldOverrideUrlLoading(surface.currentWebView(), FakeRequest(signInEntryUri(origin))),
+                        surface.currentWebView().webViewClient.shouldOverrideUrlLoading(
+                            surface.currentWebView(),
+                            FakeRequest(signInEntryUri(origin)),
+                        ),
                     )
-
-                    SignInHandoff.teach(origin, SessionApi.HandoffSupport.UNSUPPORTED)
                 }
-                shadowOf(Looper.getMainLooper()).idle()
+
+                release.countDown()
+                awaitOnMain("the WebView lane") { surface.loadedEntry() == signInEntryUri(origin).toString() }
 
                 scenario.onActivity { activity ->
-                    assertEquals(
-                        signInEntryUri(origin).toString(),
-                        shadowOf(activity.webSurface.currentWebView()).lastLoadedUrl,
-                        "an UNSUPPORTED verdict loads the entry in the WebView, on the main thread",
-                    )
                     assertNull(SignInAttempt.of(activity), "the WebView lane opens no attempt")
+                    assertEquals(HandoffVerdict.UNSUPPORTED, SignInHandoff.support(), "the stack's own no is learned")
                 }
             } finally {
                 release.countDown()
@@ -678,32 +723,92 @@ class WebSurfacePolicyTest {
     }
 
     @Test
-    fun `a stack that never answers releases the held tap after the bound`() {
+    fun `a stack that never answers releases the held tap after the bound and says so while it holds`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            val release = heldProbe()
+            val release = heldProbe(SessionApi.HandoffSupport.UNSUPPORTED)
+            lateinit var activity: MainActivity
+            var before: String? = null
             try {
-                scenario.onActivity { activity ->
+                scenario.onActivity { launched ->
+                    activity = launched
                     App.origin = origin
                     recordingBrowser()
-                    val surface = activity.webSurface
-                    val client = surface.currentWebView().webViewClient
+                    before = activity.loadedEntry()
                     assertTrue(
-                        client.shouldOverrideUrlLoading(surface.currentWebView(), FakeRequest(signInEntryUri(origin))),
+                        activity.webSurface.currentWebView().webViewClient.shouldOverrideUrlLoading(
+                            activity.webSurface.currentWebView(),
+                            FakeRequest(signInEntryUri(origin)),
+                        ),
+                        "the tap is held",
                     )
                 }
-                val bound = Duration.ofMillis(SIGN_IN_SUPPORT_WAIT_MS + 1_000)
-                shadowOf(Looper.getMainLooper()).idleFor(bound)
 
-                scenario.onActivity { activity ->
-                    assertEquals(
-                        signInEntryUri(origin).toString(),
-                        shadowOf(activity.webSurface.currentWebView()).lastLoadedUrl,
-                        "a dead stack must not eat the tap forever",
-                    )
-                }
+                // Inside the notice window the hold is silent.
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SIGN_IN_HOLD_NOTICE_MS - 500))
+                assertEquals(before, activity.loadedEntry(), "the tap is still held")
+                assertTrue(
+                    ShadowToast.shownToasts().none { ShadowToast.getTextOf(it) == noticeText() },
+                    "a short hold is silent",
+                )
+
+                // Past the bound: the WebView lane, and the notice that
+                // explained the hold on the way.
+                shadowOf(Looper.getMainLooper()).idleFor(
+                    Duration.ofMillis(SIGN_IN_SUPPORT_WAIT_MS - SIGN_IN_HOLD_NOTICE_MS + 1_500),
+                )
+                assertEquals(
+                    signInEntryUri(origin).toString(),
+                    activity.loadedEntry(),
+                    "a dead stack must not eat the tap forever",
+                )
+                assertEquals(noticeText(), ShadowToast.getTextOfLatestToast(), "a hold that looks dead says so")
+                assertNull(SignInHandoff.support(), "no answer, nothing learned")
             } finally {
                 release.countDown()
             }
         }
     }
+
+    @Test
+    fun `back abandons the held tap`() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val release = heldProbe(SessionApi.HandoffSupport.SUPPORTED)
+            val opened = mutableListOf<Uri>()
+            lateinit var activity: MainActivity
+            try {
+                scenario.onActivity { launched ->
+                    activity = launched
+                    App.origin = origin
+                    SignInHandoff.openBrowser = { _, url ->
+                        opened += url
+                        true
+                    }
+                    val surface = activity.webSurface
+                    assertTrue(
+                        surface.currentWebView().webViewClient.shouldOverrideUrlLoading(
+                            surface.currentWebView(),
+                            FakeRequest(signInEntryUri(origin)),
+                        ),
+                        "the tap is held",
+                    )
+
+                    // The user steps away from the login page.
+                    surface.goBack()
+                }
+
+                // The stack answers after the user left.
+                release.countDown()
+                Thread.sleep(300)
+                shadowOf(Looper.getMainLooper()).idle()
+
+                assertTrue(opened.isEmpty(), "a tap the user walked away from never opens the browser")
+                assertNotEquals(signInEntryUri(origin).toString(), activity.loadedEntry(), "nor loads the entry")
+                assertNull(SignInAttempt.of(activity), "and opens no attempt")
+            } finally {
+                release.countDown()
+            }
+        }
+    }
+
+    private fun noticeText(): String = RuntimeEnvironment.getApplication().getString(R.string.signin_checking)
 }

@@ -15,32 +15,38 @@ import software.larsartmann.webphone.App
 import software.larsartmann.webphone.R
 
 /**
- * The origin's session seam, from the island's contract: the WebView
- * login mints the session cookie (the ONE login surface — the shell
- * never grows a second login form), then this client resumes the
- * session (GET /api/session carries the identity and the SIP
- * credential — exactly one arm, `sip_credential` brokered or
- * `password` legacy — no-store; the SIP connection FACTS live in
+ * The origin's session seam, from the island's contract: the island's
+ * login card mints the session cookie (the ONE login surface: the shell
+ * never grows a second login form; the dance runs in the WebView, or in
+ * the system browser through the sign-in handoff, whose ticket
+ * [redeemSignInHandoff] turns into the same cookie), then this client
+ * resumes the session (GET /api/session carries the identity and the SIP
+ * credential: exactly one arm, `sip_credential` brokered or
+ * `password` legacy, no-store; the SIP connection FACTS live in
  * /config.js, the island's own config source) and registers the
  * device's push address (POST /api/push-devices, CSRF via the
- * /api/csrf dance — the same rotate-on-login contract the island's
+ * /api/csrf dance: the same rotate-on-login contract the island's
  * authedFetch rides).
  */
 object SessionApi {
     private const val TAG = "SessionApi"
     private val json = "application/json".toMediaType()
 
-    /** The sign-in handoff's wire names (webphone `internal/server/auth/
-     *  sso_handoff.go` owns them; drift surfaces at the first device boot,
-     *  not at compile time — the same seam discipline as every other
-     *  path here): the OIDC begin hop the shell may hand to the browser,
-     *  the `shell` marker it carries, the capability probe, the ticket
-     *  redemption, and the header that names the redeeming shell. */
+    /** The sign-in handoff's wire names (webphone `internal/sso/handoff/
+     *  handoff.go` owns them): the OIDC begin hop the shell may hand to the
+     *  browser, the `shell` marker it carries, the capability probe, the
+     *  ticket redemption, the header that names the redeeming shell and
+     *  the header that carries its proof. No compiler sees across the two
+     *  repos: the byte-pinned fixture `wire/sso-handoff.json`, rendered
+     *  from the server's own constants and vendored by
+     *  scripts/sync-wire-fixtures.sh, pins these into the JVM suite
+     *  (`WireContractTest`). */
     internal const val SIGN_IN_ENTRY_PATH = "/api/auth/oauth2/begin"
     internal const val HANDOFF_PARAM_SHELL = "shell"
     internal const val HANDOFF_PROBE_PATH = "/api/auth/oauth2/shell"
     internal const val HANDOFF_FINISH_PATH = "/api/auth/oauth2/finish"
     internal const val HANDOFF_SHELL_HEADER = "X-WebPhone-Shell"
+    internal const val HANDOFF_PROOF_HEADER = "X-WebPhone-Shell-Proof"
 
     /** ONE cookie store: the WebView's CookieManager. The island login
      *  mints there; OkHttp reads and writes the same jar so the
@@ -118,14 +124,21 @@ object SessionApi {
      *  flap would have silenced the phone forever). */
     enum class SessionProbe { ALIVE, DEAD, UNREACHABLE }
 
-    /** The sign-in handoff capability probe's verdict. SUPPORTED: the
+    /** The sign-in handoff capability probe's ANSWER. SUPPORTED: the
      *  stack delivers a finished OIDC login back to the shell through a
-     *  one-time ticket. UNSUPPORTED is the stack's own "no" — the route
+     *  one-time ticket. UNSUPPORTED is the stack's own "no": the route
      *  is not there (a stack that predates the contract, or one with the
      *  OIDC lane off). UNREACHABLE is every non-answer (transport failure,
      *  a proxy's 5xx) and is never read as a verdict about the stack: it
-     *  only sends this one sign-in down the WebView lane. */
+     *  only sends the one sign-in that asked down the WebView lane. */
     enum class HandoffSupport { SUPPORTED, UNSUPPORTED, UNREACHABLE }
+
+    /** What the shell may KEEP about one stack's handoff support: the
+     *  definitive answers, and nothing else. A transient answer has no
+     *  value here on purpose ([handoffVerdictOf] answers null for it), so
+     *  "a stale UNREACHABLE steers a later tap" is a state this type
+     *  cannot hold. */
+    enum class HandoffVerdict { SUPPORTED, UNSUPPORTED }
 
     /** Classify one capability probe answer. Pure (the classifier the
      *  unit test pins); [probeSignInHandoff] supplies the code. */
@@ -135,6 +148,16 @@ object SessionApi {
             code in 200..299 -> HandoffSupport.SUPPORTED
             code == 404 -> HandoffSupport.UNSUPPORTED
             else -> HandoffSupport.UNREACHABLE
+        }
+
+    /** The verdict one probe answer lets the shell keep, or null when the
+     *  answer says nothing about the stack. Pure (pinned): this is the one
+     *  door a probe answer takes into what the shell learns. */
+    internal fun handoffVerdictOf(answer: HandoffSupport): HandoffVerdict? =
+        when (answer) {
+            HandoffSupport.SUPPORTED -> HandoffVerdict.SUPPORTED
+            HandoffSupport.UNSUPPORTED -> HandoffVerdict.UNSUPPORTED
+            HandoffSupport.UNREACHABLE -> null
         }
 
     /** The wake-address registration's verdict, the server's own
@@ -241,9 +264,9 @@ object SessionApi {
         return support
     }
 
-    /** What the stack decided about one handoff ticket. The stack answers
-     *  with a redirect to the page the shell must land on: `/` carrying a
-     *  fresh session cookie for a live ticket, `/login?sso_error=stale`
+    /** What the stack decided about one handoff ticket. On a redirect the
+     *  stack names the page the shell must land on: `/` carrying a fresh
+     *  session cookie for a live ticket, `/login?sso_error=stale`
      *  ("This sign-in attempt expired; start again.") for a used, expired
      *  or unknown one. That sentence is the stack's own, so the shell lands
      *  on it verbatim rather than inventing a second vocabulary. */
@@ -254,8 +277,14 @@ object SessionApi {
             val landing: String,
         ) : HandoffRedemption
 
-        /** No usable answer: a transport failure, a status outside the
-         *  contract, or a landing outside the origin. */
+        /** The stack refused THIS redemption on purpose (403): the ticket
+         *  was presented without the proof of the attempt that started it,
+         *  so it belongs to another sign-in. The stack keeps that ticket
+         *  alive for its rightful shell. */
+        data object Refused : HandoffRedemption
+
+        /** No usable answer: a transport failure, or a status outside the
+         *  contract. */
         data object Failed : HandoffRedemption
     }
 
@@ -272,25 +301,39 @@ object SessionApi {
         return location
     }
 
+    /** Classify one redemption answer. Pure (pinned); [redeemSignInHandoff]
+     *  supplies the wire. */
+    internal fun handoffRedemptionFromAnswer(
+        code: Int?,
+        location: String?,
+    ): HandoffRedemption =
+        when {
+            code == 403 -> HandoffRedemption.Refused
+            else -> handoffLanding(code, location)?.let(HandoffRedemption::Landed) ?: HandoffRedemption.Failed
+        }
+
     /** Redeem the handoff ticket: the ONE request that turns the ticket
      *  the browser bounced back into a session cookie in the shell's jar
      *  (the bridge writes through the WebView's CookieManager, so the
      *  island boots signed-in on its next load).
      *
      *  Out-of-band on purpose ([redirectFreeClient]): the shell presents
-     *  the ticket itself, with the header that names it — the stack
-     *  refuses a redemption without that header, which is what keeps a
-     *  cross-site page from spending someone else's ticket in a
-     *  browser's jar. A ticket of the wrong shape is never presented at
-     *  all: it cannot have come from the stack. */
-    fun redeemSignInHandoff(ticket: String): HandoffRedemption {
-        if (!HANDOFF_TOKEN_SHAPE.matches(ticket)) {
-            Log.w(TAG, "sign-in handoff: ticket outside the stack's shape — not presented")
+     *  the ticket itself, with the two headers the stack demands. The one
+     *  naming the shell is the browser's fence (a cross-site page cannot
+     *  send it, so it cannot spend a ticket into a browser's jar); the one
+     *  carrying the proof is the shell's own (a rogue app that caught the
+     *  return link holds the ticket and nothing else). A claim outside the
+     *  stack's shape is never presented at all: it cannot have come from
+     *  the stack. */
+    fun redeemSignInHandoff(claim: HandoffClaim): HandoffRedemption {
+        if (!HANDOFF_TOKEN_SHAPE.matches(claim.ticket) || !HANDOFF_TOKEN_SHAPE.matches(claim.proof)) {
+            Log.w(TAG, "sign-in handoff: claim outside the stack's shape: not presented")
             return HandoffRedemption.Failed
         }
         val request =
-            authedBuilder("$HANDOFF_FINISH_PATH?$HANDOFF_PARAM_TICKET=$ticket")
+            authedBuilder("$HANDOFF_FINISH_PATH?$HANDOFF_PARAM_TICKET=${claim.ticket}")
                 .header(HANDOFF_SHELL_HEADER, HANDOFF_SHELL)
+                .header(HANDOFF_PROOF_HEADER, claim.proof)
                 .get()
                 .build()
         val answer =
@@ -299,13 +342,13 @@ object SessionApi {
                     response.code to response.header("Location")
                 }
             }.getOrNull()
-        val landing = handoffLanding(answer?.first, answer?.second)
-        if (landing == null) {
-            Log.i(TAG, "sign-in handoff: redemption answered ${answer?.first} -> failed")
-            return HandoffRedemption.Failed
+        val redemption = handoffRedemptionFromAnswer(answer?.first, answer?.second)
+        when (redemption) {
+            is HandoffRedemption.Landed -> Log.i(TAG, "sign-in handoff: redeemed, landing on ${redemption.landing}")
+            HandoffRedemption.Refused -> Log.w(TAG, "sign-in handoff: the stack refused the redemption (403)")
+            HandoffRedemption.Failed -> Log.i(TAG, "sign-in handoff: redemption answered ${answer?.first}: failed")
         }
-        Log.i(TAG, "sign-in handoff: redeemed, landing on $landing")
-        return HandoffRedemption.Landed(landing)
+        return redemption
     }
 
     /** Resume the session cookie into SIP credentials (the island's

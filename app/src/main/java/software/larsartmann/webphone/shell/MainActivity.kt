@@ -438,36 +438,43 @@ class MainActivity : AppCompatActivity() {
 
     /** The sign-in handoff's return link (the browser bounced the ticket
      *  back and the system launched the shell with it): claim it against
-     *  the open attempt, then redeem it off the UI thread. A link that is
-     *  not the answer to this shell's own attempt is dropped before any
-     *  network — see [SignInHandoff.takeTicket]. */
+     *  the open attempt, then redeem the claim off the UI thread. A link
+     *  that is not the answer to this shell's own attempt is dropped
+     *  before any network: see [SignInHandoff.claimReturnLink]. */
     internal fun completeSignInHandoff(
         handoff: DeepLinkTarget.SignInReturn,
-        redeem: (String) -> SessionApi.HandoffRedemption = handoffRedeemer,
+        redeem: (HandoffClaim) -> SessionApi.HandoffRedemption = handoffRedeemer,
     ) {
-        val ticket = SignInHandoff.takeTicket(this, handoff.ticket, handoff.appState) ?: return
+        val claim = SignInHandoff.claimReturnLink(this, handoff.ticket, handoff.appState) ?: return
         lifecycleScope.launch {
-            applySignInHandoff(withContext(Dispatchers.IO) { redeem(ticket) })
+            applySignInHandoff(withContext(Dispatchers.IO) { redeem(claim) })
         }
     }
 
     /** The redemption's consequence (internal so the pin drives it
-     *  without the thread): the stack named the page to land on, so the
-     *  WebView lands there — `/` signed in, or the login page carrying
-     *  the stack's own refusal sentence — and the call layer is
-     *  re-decided from the cookie up either way (a refusal simply finds
-     *  no session). With no usable answer the shell returns to the origin
-     *  root and SAYS so: silence after a sign-in the user just completed
-     *  is the one thing this surface must never show. */
+     *  without the thread): when the stack names the page to land on, the
+     *  WebView lands there, `/` signed in or the login page carrying the
+     *  stack's own refusal sentence, and the call layer is re-decided
+     *  from the cookie up (a refusal simply finds no session). With no
+     *  page to land on the shell returns to the origin root and SAYS so,
+     *  in the sentence that matches what happened: silence after a
+     *  sign-in the user just completed is the one thing this surface must
+     *  never show. */
     internal fun applySignInHandoff(verdict: SessionApi.HandoffRedemption) {
-        when (verdict) {
-            is SessionApi.HandoffRedemption.Landed ->
-                webSurface.loadUri((App.origin.trimEnd('/') + verdict.landing).toUri())
+        val notice =
+            when (verdict) {
+                is SessionApi.HandoffRedemption.Landed -> {
+                    webSurface.loadUri((App.origin.trimEnd('/') + verdict.landing).toUri())
+                    null
+                }
 
-            SessionApi.HandoffRedemption.Failed -> {
-                webSurface.retry()
-                Toast.makeText(this, R.string.signin_handoff_failed, Toast.LENGTH_LONG).show()
+                SessionApi.HandoffRedemption.Refused -> R.string.signin_handoff_refused
+
+                SessionApi.HandoffRedemption.Failed -> R.string.signin_handoff_failed
             }
+        if (notice != null) {
+            webSurface.retry()
+            Toast.makeText(this, notice, Toast.LENGTH_LONG).show()
         }
         CallLayer.rewire(this)
     }
@@ -806,6 +813,8 @@ class MainActivity : AppCompatActivity() {
         /** The handoff redemption seam (the pins substitute a recorder —
          *  a unit test must not phone the live stack). */
         @Volatile
-        internal var handoffRedeemer: (String) -> SessionApi.HandoffRedemption = { SessionApi.redeemSignInHandoff(it) }
+        internal var handoffRedeemer: (
+            HandoffClaim,
+        ) -> SessionApi.HandoffRedemption = { SessionApi.redeemSignInHandoff(it) }
     }
 }

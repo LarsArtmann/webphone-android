@@ -1,11 +1,23 @@
 package software.larsartmann.webphone.wire
 
+import android.net.Uri
+import androidx.core.net.toUri
 import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import software.larsartmann.webphone.push.WireFact
 import software.larsartmann.webphone.push.WireFacts
+import software.larsartmann.webphone.shell.DeepLinkTarget
+import software.larsartmann.webphone.shell.HANDOFF_PARAM_APP_STATE
+import software.larsartmann.webphone.shell.HANDOFF_PARAM_PROOF
+import software.larsartmann.webphone.shell.HANDOFF_PARAM_TICKET
+import software.larsartmann.webphone.shell.HANDOFF_RETURN_HOST
+import software.larsartmann.webphone.shell.HANDOFF_RETURN_PATH
+import software.larsartmann.webphone.shell.HANDOFF_RETURN_SCHEME
+import software.larsartmann.webphone.shell.HANDOFF_SHELL
+import software.larsartmann.webphone.shell.HANDOFF_TOKEN_SHAPE
 import software.larsartmann.webphone.shell.SessionApi
+import software.larsartmann.webphone.shell.deepLinkTarget
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,6 +45,9 @@ import kotlin.test.fail
  *   old parallel `numbers`/`extensions` lists are gone).
  * - the registration upsert: registerPayload emits exactly the keys
  *   the server's request DTO declares.
+ * - the native-shell sign-in handoff: every wire name and the literal
+ *   return link (sso-handoff.json), decoded through the shell's real
+ *   deep-link intake.
  */
 @RunWith(RobolectricTestRunner::class)
 class WireContractTest {
@@ -267,5 +282,60 @@ class WireContractTest {
         val map = mutableMapOf<String, String>()
         for (key in keys()) map[key] = getString(key)
         return map
+    }
+
+    // -- the native-shell sign-in handoff ------------------------------
+
+    @Test
+    fun `the handoff fixture's wire names are the shell's`() {
+        val wire = JSONObject(fixture("sso-handoff"))
+        val begin = wire.getJSONObject("begin")
+        val finish = wire.getJSONObject("finish")
+
+        assertEquals(HANDOFF_SHELL, wire.getString("shell"))
+        assertEquals(HANDOFF_TOKEN_SHAPE.pattern, wire.getString("secret_shape"))
+        assertEquals(SessionApi.HANDOFF_PROBE_PATH, wire.getString("probe_path"))
+        assertEquals(SessionApi.SIGN_IN_ENTRY_PATH, begin.getString("path"))
+        assertEquals(SessionApi.HANDOFF_FINISH_PATH, finish.getString("path"))
+        // Where the wire has a name, the name is a KEY of the fixture:
+        // the shell's constants must be exactly the keys the server
+        // writes, so a rename on either side reds here.
+        assertEquals(
+            setOf(SessionApi.HANDOFF_PARAM_SHELL, HANDOFF_PARAM_APP_STATE, HANDOFF_PARAM_PROOF),
+            begin.getJSONObject("query").sortedKeys().toSet(),
+        )
+        assertEquals(listOf(HANDOFF_PARAM_TICKET), finish.getJSONObject("query").sortedKeys())
+        assertEquals(
+            setOf(SessionApi.HANDOFF_SHELL_HEADER, SessionApi.HANDOFF_PROOF_HEADER),
+            finish.getJSONObject("headers").sortedKeys().toSet(),
+        )
+        assertEquals(HANDOFF_SHELL, begin.getJSONObject("query").getString(SessionApi.HANDOFF_PARAM_SHELL))
+        assertEquals(HANDOFF_SHELL, finish.getJSONObject("headers").getString(SessionApi.HANDOFF_SHELL_HEADER))
+    }
+
+    @Test
+    fun `the fixture's return link is the shell's pinned return address and survives the real intake`() {
+        val wire = JSONObject(fixture("sso-handoff"))
+        val link = Uri.parse(wire.getString("return_url"))
+        val beginQuery = wire.getJSONObject("begin").getJSONObject("query")
+        val finishQuery = wire.getJSONObject("finish").getJSONObject("query")
+
+        assertEquals(HANDOFF_RETURN_SCHEME, link.scheme)
+        assertEquals(HANDOFF_RETURN_HOST, link.host)
+        assertEquals(HANDOFF_RETURN_PATH, link.path)
+
+        assertEquals(
+            DeepLinkTarget.SignInReturn(
+                ticket = finishQuery.getString(HANDOFF_PARAM_TICKET),
+                appState = beginQuery.getString(HANDOFF_PARAM_APP_STATE),
+            ),
+            deepLinkTarget(link, "https://pbx.example.org".toUri()),
+            "the server's own render must decode through the shell's real parser",
+        )
+        assertEquals(
+            beginQuery.getString(HANDOFF_PARAM_PROOF),
+            wire.getJSONObject("finish").getJSONObject("headers").getString(SessionApi.HANDOFF_PROOF_HEADER),
+            "the ticket is bound to the proof the begin hop carried",
+        )
     }
 }

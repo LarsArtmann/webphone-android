@@ -20,6 +20,7 @@ import software.larsartmann.webphone.push.WakeLane
 import software.larsartmann.webphone.push.WakeLaneState
 import software.larsartmann.webphone.shell.SessionApi.HandoffRedemption
 import software.larsartmann.webphone.shell.SessionApi.HandoffSupport
+import software.larsartmann.webphone.shell.SessionApi.HandoffVerdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -41,8 +42,8 @@ class MainActivitySignInHandoffTest {
     private val origin = "https://pbx.artmann.tech"
     private val ticket = "t".repeat(43)
     private var clock = 1_700_000_000_000L
-    private val redeemed = mutableListOf<String>()
-    private var answer: (String) -> HandoffRedemption = { HandoffRedemption.Landed("/") }
+    private val redeemed = mutableListOf<HandoffClaim>()
+    private var answer: (HandoffClaim) -> HandoffRedemption = { HandoffRedemption.Landed("/") }
 
     @Before
     fun reset() {
@@ -54,7 +55,7 @@ class MainActivitySignInHandoffTest {
         // One classloader per test CLASS: a sibling's attempt and verdict
         // must not leak. A verdict for another origin reads as UNKNOWN.
         SignInAttempt.of(context)?.drop(context)
-        SignInHandoff.teach("https://stale.invalid", HandoffSupport.UNSUPPORTED)
+        SignInHandoff.teach("https://stale.invalid", HandoffVerdict.UNSUPPORTED)
         redeemed.clear()
         answer = { HandoffRedemption.Landed("/") }
         MainActivity.handoffRedeemer = { presented ->
@@ -103,35 +104,39 @@ class MainActivitySignInHandoffTest {
 
     private fun MainActivity.loadedUrl(): String? = shadowOf(webSurface.currentWebView()).lastLoadedUrl
 
-    private fun openAttempt(): String {
+    private fun openAttempt(): SignInAttempt {
         SignInHandoff.begin(context, signInEntryUri(origin))
-        return assertNotNull(SignInAttempt.of(context), "the hand-off opens an attempt").nonce
+        return assertNotNull(SignInAttempt.of(context), "the hand-off opens an attempt")
     }
 
     private fun returnLink(
-        nonce: String,
+        attempt: SignInAttempt,
         ticket: String = this.ticket,
     ): Intent =
         Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            data = Uri.parse("cloud.larsartmann.webphone://auth/finish?ticket=$ticket&app_state=$nonce")
+            data = Uri.parse("cloud.larsartmann.webphone://auth/finish?ticket=$ticket&app_state=${attempt.nonce}")
         }
 
     @Test
-    fun `a cold return link for the open attempt is redeemed and the shell lands signed in`() {
-        val nonce = openAttempt()
+    fun `a cold return link for the open attempt is redeemed with its own proof and the shell lands signed in`() {
+        val attempt = openAttempt()
         WakeLane.report(WakeLaneState.ARMED)
 
-        val controller = launchMain(returnLink(nonce))
+        val controller = launchMain(returnLink(attempt))
         try {
             awaitOnMain("the island root") { redeemed.isNotEmpty() && controller.get().loadedUrl() == "$origin/" }
 
-            assertEquals(listOf(ticket), redeemed, "the ticket is presented exactly once")
+            assertEquals(
+                listOf(HandoffClaim(ticket = ticket, proof = attempt.proof)),
+                redeemed,
+                "the ticket is presented exactly once, with the proof of the attempt that opened it",
+            )
             assertNull(SignInAttempt.of(context), "the attempt is spent")
             assertEquals(
                 WakeLaneState.UNKNOWN,
                 WakeLane.state.value,
-                "the wire is re-decided from the cookie up — no stale lane verdict survives",
+                "the wire is re-decided from the cookie up: no stale lane verdict survives",
             )
         } finally {
             controller.teardown()
@@ -143,13 +148,14 @@ class MainActivitySignInHandoffTest {
         val controller = launchMain()
         try {
             assertEquals(origin, controller.get().loadedUrl(), "the shell starts on its origin root")
-            val nonce = openAttempt()
-            val link = returnLink(nonce)
+            val attempt = openAttempt()
+            val link = returnLink(attempt)
 
             controller.get().onNewIntentDelegate(link)
 
             awaitOnMain("the island root") { redeemed.isNotEmpty() && controller.get().loadedUrl() == "$origin/" }
-            assertEquals(listOf(ticket), redeemed)
+            assertEquals(listOf(ticket), redeemed.map { it.ticket })
+            assertEquals(attempt.proof, redeemed.single().proof)
             assertEquals(link.dataString, controller.get().intent.dataString, "the activity intent re-aims at the link")
         } finally {
             controller.teardown()
@@ -187,11 +193,30 @@ class MainActivitySignInHandoffTest {
     }
 
     @Test
-    fun `a forged return link never reaches the redemption`() {
-        openAttempt()
-        val forged = "n".repeat(43)
+    fun `a refused redemption returns to the origin with its own sentence`() {
+        answer = { HandoffRedemption.Refused }
+        val controller = launchMain(returnLink(openAttempt()))
+        try {
+            awaitOnMain("the origin root") { redeemed.isNotEmpty() && controller.get().loadedUrl() == origin }
+            assertEquals(
+                context.getString(R.string.signin_handoff_refused),
+                ShadowToast.getTextOfLatestToast(),
+                "a refusal is not an outage: the sentence must not blame the connection",
+            )
+        } finally {
+            controller.teardown()
+        }
+    }
 
-        val controller = launchMain(returnLink(forged))
+    @Test
+    fun `a forged return link never reaches the redemption`() {
+        val attempt = openAttempt()
+        val forged =
+            returnLink(attempt).apply {
+                data = Uri.parse("cloud.larsartmann.webphone://auth/finish?ticket=$ticket&app_state=${"n".repeat(43)}")
+            }
+
+        val controller = launchMain(forged)
         try {
             Thread.sleep(200)
             assertTrue(redeemed.isEmpty(), "a link that echoes another attempt's nonce is dropped before any network")
@@ -204,10 +229,10 @@ class MainActivitySignInHandoffTest {
 
     @Test
     fun `a return link after the attempt expired is ignored`() {
-        val nonce = openAttempt()
+        val attempt = openAttempt()
         clock += 10 * 60 * 1000L + 1
 
-        val controller = launchMain(returnLink(nonce))
+        val controller = launchMain(returnLink(attempt))
         try {
             Thread.sleep(200)
             assertTrue(redeemed.isEmpty())

@@ -83,9 +83,11 @@ internal fun deepLinkTarget(
             }
 
         // The handoff's scheme is claimable by any app, so the link is
-        // trusted for NOTHING here: the nonce check in SignInHandoff
+        // trusted for NOTHING here: the nonce fence in SignInHandoff
         // decides whether it is the answer to an attempt this shell
-        // opened. This only decides it is worth asking.
+        // opened, and the proof that attempt keeps is what the stack
+        // demands of the redemption. This only decides the link is worth
+        // asking about.
         HANDOFF_RETURN_SCHEME ->
             if (uri.host.equals(HANDOFF_RETURN_HOST, ignoreCase = true) && uri.path == HANDOFF_RETURN_PATH) {
                 signInReturn(uri)

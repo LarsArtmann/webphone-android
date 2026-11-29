@@ -26,6 +26,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatButton
@@ -36,6 +37,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import software.larsartmann.webphone.App
@@ -128,7 +130,11 @@ private fun effectivePort(uri: Uri): Int =
  *  next to a human's patience. */
 internal const val SIGN_IN_SUPPORT_WAIT_MS = 5_000L
 
-/** Which lane takes the stack's OIDC begin hop — see [signInLane]. */
+/** How long a held tap stays silent before it says so. A healthy stack
+ *  answers well inside this, so the normal hold shows nothing at all. */
+internal const val SIGN_IN_HOLD_NOTICE_MS = 1_000L
+
+/** Which lane takes the stack's OIDC begin hop: see [signInLane]. */
 internal enum class SignInLane {
     /** Not the begin hop: the navigation verdict decides as always. */
     NOT_ENTRY,
@@ -136,10 +142,10 @@ internal enum class SignInLane {
     /** The stack speaks the handoff: the system browser takes the sign-in. */
     BROWSER,
 
-    /** The stack has not answered yet: hold the tap until it does. */
+    /** The stack has given no definitive answer: hold the tap and ask. */
     AWAIT_SUPPORT,
 
-    /** The stack said no (or could not be asked): the WebView lane. */
+    /** The stack said no (or, once asked, could not answer): the WebView lane. */
     DETOUR,
 }
 
@@ -149,16 +155,18 @@ internal enum class SignInLane {
  *
  * Only the exact begin hop on the configured origin is an entry (a
  * sub-path, a foreign host, any other page falls to the verdict). The
- * stack's own answer names the lane: SUPPORTED hands the sign-in to the
- * browser; a definite no — and a stack that could not be asked — keep it
- * in the WebView (the auth detour lane); NO answer yet holds the tap,
- * because the detour is the one lane a passkey-only IdP cannot complete,
- * and a slow first probe must not strand the user in it.
+ * stack's LEARNED verdict names the lane: SUPPORTED hands the sign-in to
+ * the browser; UNSUPPORTED keeps it in the WebView (the auth detour
+ * lane); no verdict holds the tap and asks, because the detour is the
+ * one lane a passkey-only IdP cannot complete, and a slow or flapped
+ * probe must not strand the user in it. The held tap then takes the
+ * lane its FRESH answer names, or the WebView lane when that answer is
+ * anything but SUPPORTED or is five seconds late.
  */
 internal fun signInLane(
     uri: Uri?,
     origin: String,
-    support: SessionApi.HandoffSupport?,
+    verdict: SessionApi.HandoffVerdict?,
 ): SignInLane {
     if (uri == null) return SignInLane.NOT_ENTRY
     val entry = signInEntryUri(origin)
@@ -167,10 +175,10 @@ internal fun signInLane(
             sameAuthority(uri, entry) &&
             uri.path == entry.path
     if (!isEntry) return SignInLane.NOT_ENTRY
-    return when (support) {
-        SessionApi.HandoffSupport.SUPPORTED -> SignInLane.BROWSER
+    return when (verdict) {
+        SessionApi.HandoffVerdict.SUPPORTED -> SignInLane.BROWSER
+        SessionApi.HandoffVerdict.UNSUPPORTED -> SignInLane.DETOUR
         null -> SignInLane.AWAIT_SUPPORT
-        else -> SignInLane.DETOUR
     }
 }
 
@@ -194,7 +202,8 @@ internal fun signInLane(
  *   stack speaks the sign-in handoff, the tap goes to the system
  *   browser (Chrome Custom Tabs — where the passkeys live) and the
  *   stack bounces the finished session back as a one-time ticket; the
- *   detour above is the fallback for stacks without the handoff. See
+ *   detour above is the fallback for stacks without the handoff, and
+ *   for a tap whose fresh ask answers anything but yes. See
  *   [SignInHandoff] for why the WebView lane is not the Pocket ID path.
  * - **Offline overlay**: a main-frame transport failure (no route to
  *   the PBX) replaces Chromium's ugly error page with a native
@@ -270,9 +279,10 @@ internal class WebSurface(
 
     /** A tapped sign-in entry held while the stack has not yet answered
      *  whether it speaks the handoff (see [awaitSupportThenDecide]). One
-     *  at a time — a second tap during the hold is consumed, never
-     *  queued — and abandoned wherever the detour dies (a deliberate
-     *  return to the origin makes the held tap stale). */
+     *  at a time: a second tap during the hold is consumed, never queued
+     *  (the first tap is still pending; two hand-offs would open the
+     *  browser twice). Abandoned wherever the detour dies (a deliberate
+     *  return to the origin makes the held tap stale) and on Back. */
     private var parkedSignIn: Job? = null
 
     /** Whether the CURRENT main-frame load ended in a transport
@@ -680,23 +690,40 @@ internal class WebSurface(
      *  all. */
     internal fun handOffToBrowser(entry: Uri): Boolean = SignInHandoff.begin(activity, entry)
 
-    /** Hold a tapped sign-in entry until the stack has answered whether
-     *  it speaks the handoff — bounded, because a dead stack must not eat
-     *  the tap forever — then take the lane the answer names. The
-     *  coroutine resumes on the main thread, so the fallback load is on
-     *  the right thread for the WebView. */
+    /** Hold a tapped sign-in entry until the stack answers whether it
+     *  speaks the handoff, then take the lane the answer names. Bounded,
+     *  because a dead stack must not eat the tap forever; silent only
+     *  while the answer is quick ([SIGN_IN_HOLD_NOTICE_MS]), because a
+     *  hold that looks dead is a tap that looks ignored. The ask is
+     *  single-flight: a probe already running (the signed-out resume
+     *  starts one) is shared, never stacked. The coroutine resumes on
+     *  the main thread, so the fallback load is on the right thread for
+     *  the WebView. */
     private fun awaitSupportThenDecide(entry: Uri): Boolean {
         if (parkedSignIn?.isActive == true) return true
         SignInHandoff.learnSupport()
         parkedSignIn =
             activity.lifecycleScope.launch {
-                val support = withTimeoutOrNull(SIGN_IN_SUPPORT_WAIT_MS) { SignInHandoff.awaitSupport() }
-                if (support != SessionApi.HandoffSupport.SUPPORTED || !handOffToBrowser(entry)) {
-                    webView.loadUrl(entry.toString())
+                val notice = holdNotice()
+                try {
+                    val answer = withTimeoutOrNull(SIGN_IN_SUPPORT_WAIT_MS) { SignInHandoff.awaitSupport() }
+                    if (answer != SessionApi.HandoffSupport.SUPPORTED || !handOffToBrowser(entry)) {
+                        webView.loadUrl(entry.toString())
+                    }
+                } finally {
+                    notice.cancel()
                 }
             }
         return true
     }
+
+    /** The held tap's one affordance: nothing unless the hold outlasts
+     *  [SIGN_IN_HOLD_NOTICE_MS], then one short notice. */
+    private fun holdNotice(): Job =
+        activity.lifecycleScope.launch {
+            delay(SIGN_IN_HOLD_NOTICE_MS)
+            Toast.makeText(activity, R.string.signin_checking, Toast.LENGTH_SHORT).show()
+        }
 
     private fun abandonParkedSignIn() {
         parkedSignIn?.cancel()
@@ -720,6 +747,10 @@ internal class WebSurface(
     fun canGoBack(): Boolean = webView.canGoBack()
 
     fun goBack() {
+        // Back is a deliberate step away from the page the user was on:
+        // a sign-in tap held on that page is stale now, or it would open
+        // the browser over whatever the user went back to.
+        abandonParkedSignIn()
         webView.goBack()
     }
 

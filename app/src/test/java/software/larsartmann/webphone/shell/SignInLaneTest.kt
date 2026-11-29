@@ -4,16 +4,19 @@ import android.net.Uri
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import software.larsartmann.webphone.shell.SessionApi.HandoffSupport
+import software.larsartmann.webphone.shell.SessionApi.HandoffVerdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * The sign-in lane classifier, pinned PURE ([signInLane]): which lane
- * takes a navigation to the stack's OIDC begin hop. The distinction
- * that matters for a passkey-only IdP is the middle one — NO verdict yet
- * HOLDS the tap instead of guessing the WebView lane, because the
- * detour is the one lane Pocket ID can never complete.
+ * takes a navigation to the stack's OIDC begin hop. The distinction that
+ * matters for a passkey-only IdP is the middle one: NO learned verdict
+ * HOLDS the tap instead of guessing the WebView lane, because the detour
+ * is the one lane Pocket ID can never complete. The classifier's input is
+ * the LEARNED verdict, a type with no transient value: a probe that could
+ * not get through teaches nothing, so it reaches this function as `null`,
+ * which holds the tap and asks again.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31, 34])
@@ -21,32 +24,27 @@ class SignInLaneTest {
     private val origin = "https://pbx.artmann.tech"
 
     @Test
-    fun `the stack's verdict names the lane for the exact begin hop`() {
+    fun `the stack's learned verdict names the lane for the exact begin hop`() {
         val entry = signInEntryUri(origin)
-        assertEquals(SignInLane.BROWSER, signInLane(entry, origin, HandoffSupport.SUPPORTED))
+        assertEquals(SignInLane.BROWSER, signInLane(entry, origin, HandoffVerdict.SUPPORTED))
         assertEquals(
             SignInLane.AWAIT_SUPPORT,
             signInLane(entry, origin, null),
-            "no answer yet holds the tap — it never guesses the WebView lane",
+            "no learned verdict holds the tap: it never guesses the WebView lane",
         )
-        assertEquals(SignInLane.DETOUR, signInLane(entry, origin, HandoffSupport.UNSUPPORTED))
-        assertEquals(
-            SignInLane.DETOUR,
-            signInLane(entry, origin, HandoffSupport.UNREACHABLE),
-            "a stack that could not be asked is no reason to open a browser",
-        )
+        assertEquals(SignInLane.DETOUR, signInLane(entry, origin, HandoffVerdict.UNSUPPORTED))
     }
 
     @Test
     fun `the begin hop keeps a query and still is the entry`() {
         val withQuery = Uri.parse("$origin${SessionApi.SIGN_IN_ENTRY_PATH}?next=%2Fmessages")
-        assertEquals(SignInLane.BROWSER, signInLane(withQuery, origin, HandoffSupport.SUPPORTED))
+        assertEquals(SignInLane.BROWSER, signInLane(withQuery, origin, HandoffVerdict.SUPPORTED))
         assertEquals(SignInLane.AWAIT_SUPPORT, signInLane(withQuery, origin, null))
     }
 
     @Test
     fun `nothing but the begin hop is an entry`() {
-        val verdicts = listOf(null, HandoffSupport.SUPPORTED, HandoffSupport.UNSUPPORTED)
+        val verdicts = listOf(null, HandoffVerdict.SUPPORTED, HandoffVerdict.UNSUPPORTED)
         val lookalikes =
             listOf(
                 null,
@@ -80,10 +78,10 @@ class SignInLaneTest {
             signInEntryUri(prefixed).toString(),
             "an origin with a path prefix keeps it",
         )
-        assertEquals(SignInLane.BROWSER, signInLane(signInEntryUri(prefixed), prefixed, HandoffSupport.SUPPORTED))
+        assertEquals(SignInLane.BROWSER, signInLane(signInEntryUri(prefixed), prefixed, HandoffVerdict.SUPPORTED))
         assertEquals(
             SignInLane.NOT_ENTRY,
-            signInLane(signInEntryUri(prefixed), origin, HandoffSupport.SUPPORTED),
+            signInLane(signInEntryUri(prefixed), origin, HandoffVerdict.SUPPORTED),
             "the same link is not an entry on another origin",
         )
         assertEquals(
