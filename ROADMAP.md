@@ -217,6 +217,10 @@ revisit trigger — a decision without one is a grudge.
 Unresolved questions route here until an answer turns them into bounded work
 (TODO_LIST) or non-goals.
 
+- **Release gate: device proof first?** 0.2.1-0.2.3 all shipped on a green
+  local gate with no device proof (the train that would give one needs the
+  live stack). Keep shipping on the gate alone, or make a device proof a
+  precondition for the next release tag?
 - **Speaker default (2026-11-25):** the loudspeaker is no longer forced
   on for calls; audio follows the platform default route. Keep that, or
   force speaker on for the first calls until the device train confirms

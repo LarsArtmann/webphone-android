@@ -340,48 +340,48 @@ NOT re-run per commit):
 6. App: transient probe answers become non-sticky; `awaitSupport` returns a fresh ask's answer (`Deferred`); pin "a stale `UNREACHABLE` never steers a later tap".
 7. App: make the four comment cites true (file path, "session is born at the redemption", draft path).
 8. Write `docs/drafts/2026-11-28_webphone-oidc-shell-handoff.md`: the wire table with the proof, the three fences, TTLs, both halves' file homes, the refusal vocabulary, the restart and single-instance caveats.
-9. webphone: whole `go test`, `format-check.sh`, `changelog-guard.sh` green and recorded (the restarted run).
-10. webphone: check CI and the `main-red-watch` for the 09:29 to 10:38 window; close or answer anything filed.
-11. webphone: `buildflow` at the tip; fix what it names (new package: branching-flow, erraudit, brandid-lint, the art-dupl baseline).
-12. webphone: `scripts/docs-gates.sh --check` and `nix flake check`.
-13. webphone: decide and record whether the handoff gets a smoke scenario (there is no fake IdP in `webphone-smoke.py`).
-14. webphone: a byte-pinned fixture for the return link under `docs/contracts/wire/`, decoded by the app's `WireContractTest`.
-15. webphone: `AGENTS.md` bullet for the handoff (next to the `/login` front-door invariant), `docs/lessons.md` entry for the red-intermediate window and the depth carve, `TODO_LIST.md` and `FEATURES.md` rows.
-16. webphone: a fake OIDC provider (a stub that issues a code) so `begin → callback → bounce → finish` can be driven against a real binary.
-17. App: emulator hop proof with a server-independent stub that 303s to the return URI; expect `SignInHandoff: return link without an open attempt — ignored` in logcat.
-18. App: extend `scripts/loopback-live-check.sh` + `LoopbackLiveContractTest`: probe 204 with the OAuth2 env set, junk ticket → `303 /login?sso_error=stale`, no shell header → 400, foreign proof → 403.
-19. App: a local end-to-end on the emulator against a loopback webphone and the stub IdP: tap, browser, bounce, redemption, island boots signed in.
-20. App: live-stack proof once the stack serves the contract: probe flips to 204 on `pbx.artmann.tech`, a real passkey in the Custom Tab, the return link lands in the app.
-21. Both: `meta-prove` the pins (nonce fence, proof binding, single use, header fence, planted marker, non-sticky transient, manifest pairing).
-22. App `AGENTS.md`: architecture table (`SignInHandoff`), control flow (sign-in lanes), gotchas (browser lane, three fences, `internal/sso/handoff` pairing, non-sticky transient, worktree rule), the stale counts (165/230 → the current 218/339), the Status line.
-23. App `docs/DOMAIN_LANGUAGE.md`: sign-in handoff, handoff ticket, shell nonce, proof, shell marker, return link, browser lane, detour lane.
-24. App `FEATURES.md`: the handoff rows with honest statuses.
-25. App `TODO_LIST.md`: split the assetlinks-on-IdP row (dead for Pocket ID; alive only for an App-Link return address), add the rows for this list.
-26. App `ROADMAP.md`: App-Link return address, Custom Tab theming, the error return link.
-27. App `CHANGELOG.md` `[Unreleased]`: the browser lane.
-28. App `README.md`: the sign-in section and its honesty-contract markers.
-29. App: annotate `docs/drafts/2026-11-11_stack-serve-assetlinks-on-idp-host-for-webview-passkeys.md` as superseded for Pocket ID.
-30. App: repair the truncated scope cell of the 2026-11-28_01-27 row in `docs/status/README.md` ("Gate s…").
-31. App: `AWAIT_SUPPORT` gets a visible affordance, cancels on Back, and stops swallowing the second tap.
-32. App: Custom Tab toolbar in the brand tokens.
-33. Both: the error return link for IdP failures (server emits `…&error=<code>` with no ticket; app lands back and shows its own message).
-34. App: pin that a stale intent after `setIntent` re-routes harmlessly on recreate.
-35. Both: document that the system logs the intent URI (the ticket) and that a logged ticket is inert without the proof.
-36. Both: document the chooser case (another app claims the scheme; a wrong pick is harmless with the proof).
-37. Both: pin and document the server-restart case (pending handoffs die; the app lands on the stack's "attempt expired" sentence).
-38. App: bound the probe cadence (one ask per signed-out resume is fine today on the 60/min bucket; note the ceiling).
-39. Both: adopt the worktree workflow and write it into both `AGENTS.md` files.
-40. Both: record the "pre-compile the test binary, then land code and regen in consecutive turns" recipe that kept the registry regen under a minute.
-41. Both: keep evidence under `work/verify/` or `/var/tmp`; delete the `/tmp` habit from the notes.
-42. Both: check the push mirrors (`github/main` lags in both repos; `scripts/mirror-lag.sh` on the app side).
-43. App: note in `AGENTS.md` that `origin/main` history holds the non-compiling `df43767` so nobody bisects blind.
-44. webphone: confirm `TestAppWiresEveryServerDep` and the openapi golden are untouched (the whole suite covers it; record the result).
-45. webphone: decide whether `AndroidFinishURL` stays a constant or becomes an `auth.oauth2.*` option; write the decision either way.
-46. Both: version bump and release only after the device proof (owner's call).
-47. Both: after the first green train on the new workflow, retire this report's items into `TODO_LIST.md` and strike them here.
-48. App: re-run the whole gate as the LAST action after the final edit and read `.gate-last-green`.
-49. Both: `dprint` on every touched Markdown file before finishing.
-50. Both: a final cross-repo contract test run (server handler tests plus the app's `WireContractTest`) on the same contract table.
+   ~~9. webphone: whole `go test`, `format-check.sh`, `changelog-guard.sh` green and recorded (the restarted run)~~. **→ routed to the webphone repo's own gate (its suite runs there, not here)**
+9. webphone: check CI and the `main-red-watch` for the 09:29 to 10:38 window; close or answer anything filed.
+10. webphone: `buildflow` at the tip; fix what it names (new package: branching-flow, erraudit, brandid-lint, the art-dupl baseline).
+11. webphone: `scripts/docs-gates.sh --check` and `nix flake check`.
+12. webphone: decide and record whether the handoff gets a smoke scenario (there is no fake IdP in `webphone-smoke.py`).
+13. webphone: a byte-pinned fixture for the return link under `docs/contracts/wire/`, decoded by the app's `WireContractTest`.
+14. webphone: `AGENTS.md` bullet for the handoff (next to the `/login` front-door invariant), `docs/lessons.md` entry for the red-intermediate window and the depth carve, `TODO_LIST.md` and `FEATURES.md` rows.
+15. webphone: a fake OIDC provider (a stub that issues a code) so `begin → callback → bounce → finish` can be driven against a real binary.
+16. App: emulator hop proof with a server-independent stub that 303s to the return URI; expect `SignInHandoff: return link without an open attempt — ignored` in logcat.
+17. App: extend `scripts/loopback-live-check.sh` + `LoopbackLiveContractTest`: probe 204 with the OAuth2 env set, junk ticket → `303 /login?sso_error=stale`, no shell header → 400, foreign proof → 403.
+18. App: a local end-to-end on the emulator against a loopback webphone and the stub IdP: tap, browser, bounce, redemption, island boots signed in.
+19. App: live-stack proof once the stack serves the contract: probe flips to 204 on `pbx.artmann.tech`, a real passkey in the Custom Tab, the return link lands in the app.
+20. Both: `meta-prove` the pins (nonce fence, proof binding, single use, header fence, planted marker, non-sticky transient, manifest pairing).
+21. App `AGENTS.md`: architecture table (`SignInHandoff`), control flow (sign-in lanes), gotchas (browser lane, three fences, `internal/sso/handoff` pairing, non-sticky transient, worktree rule), the stale counts (165/230 → the current 218/339), the Status line.
+22. App `docs/DOMAIN_LANGUAGE.md`: sign-in handoff, handoff ticket, shell nonce, proof, shell marker, return link, browser lane, detour lane.
+    ~~24. App `FEATURES.md`: the handoff rows with honest statuses.~~ done — FEATURES.md carries the browser-lane row as PARTIALLY_FUNCTIONAL with the JVM-proven / device-open split spelled out
+23. App `TODO_LIST.md`: split the assetlinks-on-IdP row (dead for Pocket ID; alive only for an App-Link return address), add the rows for this list.
+24. App `ROADMAP.md`: App-Link return address, Custom Tab theming, the error return link.
+    ~~27. App `CHANGELOG.md` `[Unreleased]`: the browser lane.~~ done — CHANGELOG.md carries the browser-lane entry under Unreleased (the capability probe, the ticket, the nonce, the contract fixture)
+25. App `README.md`: the sign-in section and its honesty-contract markers.
+26. App: annotate `docs/drafts/2026-11-11_stack-serve-assetlinks-on-idp-host-for-webview-passkeys.md` as superseded for Pocket ID.
+27. App: repair the truncated scope cell of the 2026-11-28_01-27 row in `docs/status/README.md` ("Gate s…").
+28. App: `AWAIT_SUPPORT` gets a visible affordance, cancels on Back, and stops swallowing the second tap.
+29. App: Custom Tab toolbar in the brand tokens.
+30. Both: the error return link for IdP failures (server emits `…&error=<code>` with no ticket; app lands back and shows its own message).
+31. App: pin that a stale intent after `setIntent` re-routes harmlessly on recreate.
+32. Both: document that the system logs the intent URI (the ticket) and that a logged ticket is inert without the proof.
+33. Both: document the chooser case (another app claims the scheme; a wrong pick is harmless with the proof).
+34. Both: pin and document the server-restart case (pending handoffs die; the app lands on the stack's "attempt expired" sentence).
+35. App: bound the probe cadence (one ask per signed-out resume is fine today on the 60/min bucket; note the ceiling).
+36. Both: adopt the worktree workflow and write it into both `AGENTS.md` files.
+37. Both: record the "pre-compile the test binary, then land code and regen in consecutive turns" recipe that kept the registry regen under a minute.
+    ~~41. Both: keep evidence under `work/verify/` or `/var/tmp`; delete the `/tmp` habit from the notes.~~ done — AGENTS names the work/verify evidence path for train pixels and docs/drafts (never /tmp) for cross-repo filings; this session kept its specs in /tmp only as scratch
+38. Both: check the push mirrors (`github/main` lags in both repos; `scripts/mirror-lag.sh` on the app side).
+39. App: note in `AGENTS.md` that `origin/main` history holds the non-compiling `df43767` so nobody bisects blind.
+    ~~44. webphone: confirm `TestAppWiresEveryServerDep` and the openapi golden are untouched (the whole suite covers it; record the result)~~. **→ routed to the webphone repo (its suite covers it; nothing in this repo can run it)**
+40. webphone: decide whether `AndroidFinishURL` stays a constant or becomes an `auth.oauth2.*` option; write the decision either way.
+    ~~46. Both: version bump and release only after the device proof (owner's call)~~. **→ routed to the ROADMAP open question "Release gate: device proof first?"**
+41. Both: after the first green train on the new workflow, retire this report's items into `TODO_LIST.md` and strike them here.
+42. App: re-run the whole gate as the LAST action after the final edit and read `.gate-last-green`.
+43. Both: `dprint` on every touched Markdown file before finishing.
+44. Both: a final cross-repo contract test run (server handler tests plus the app's `WireContractTest`) on the same contract table.
 
 ## g) Questions I cannot answer myself
 
