@@ -303,7 +303,7 @@ Items already tracked in the living docs carry their pointer; the rest are
 new here.
 
 1. Push `main` to both remotes, then `scripts/mirror-lag.sh` — **→ TODO_LIST "Push `main` to both remotes"**
-2. File the four annotate-tooling gaps upstream in `~/projects/docs-gates` (whole-item strike, wrapped-item route, blank-line separation, renumbering).
+2. File `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md` upstream (draft written 2026-12-01; the four asks are whole-item strike, marker at item end, struck-item separation, a `renumber` mode) — filing touches the SKILLS and docs-gates repos, so it waits for an owner go.
 3. Sweep the nine other live reports for duplicated §f numbering after strikes (cosmetic, one pass, `docs-gates rows` after).
 4. Re-run `emulator-train` once on Gradle 9.9.3 to honour the toolchain rule even for a patch bump — **→ TODO_LIST "Device train for the 2026-11-25 batch"**
 5. Commit + push + tag the `docs-gates` `rerunHint` fix and bump the BuildFlow provider dependency — **→ TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"**
@@ -362,6 +362,7 @@ here is a new claim about a device or the live stack.
 | CI carries both the ABI self-test and the evidence lint + fixtures (inert until billing)             | `.github/workflows/ci.yml` steps "ABI gate self-test" and "Evidence-link lint + fixtures"                                                                                                                                                                                          |
 | Claim drift fixed where the counts moved                                                             | `.buildflow.yml` (seven → eight python scripts, harness list), `AGENTS.md` (evidence-lint gotcha names its pin), `FEATURES.md` (new row; the CI row now lists the evidence step), `CHANGELOG.md`                                                                                   |
 | §11/§12 numbering slip in this report's §a fixed                                                     | `### 12. The gate` / `### 13. Cadence` — no duplicated section numbers                                                                                                                                                                                                             |
+| The four annotate-tooling gaps are written up as a fileable draft                                    | `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md` — each ask cites the source line it works around                                                                                                                                                              |
 
 ### Findings worth keeping
 
