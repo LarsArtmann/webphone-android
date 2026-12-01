@@ -108,6 +108,9 @@ else
 fi
 # The release lane's forge client, against an in-process mock forge.
 python3 scripts/test-forgejo-release.py
+# The ABI gate's own logic, against embedded fixtures — so a green ABI
+# verdict proves the checker works, not just that it ran.
+python3 scripts/abi-check.py --self-test
 # Evidence links: every report/plan a TODO_LIST row cites must exist.
 python3 scripts/evidence-lint.py
 

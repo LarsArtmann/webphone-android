@@ -13,6 +13,7 @@ any mismatch). Wired into the build gate and CI.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -188,8 +189,13 @@ def main() -> int:
         )
         release = forge.releases.get("v0.2.3", {})
         expect(
-            release.get("body") == "## notes\n\nuninstall first\n",
-            "the release body is the notes file",
+            release.get("body", "").startswith("## notes\n\nuninstall first\n"),
+            "the release body starts with the notes file",
+        )
+        expect(
+            hashlib.sha256(payload).hexdigest() + "  " + apk.name
+            in release.get("body", ""),
+            "the release body carries the APK's sha256 (a download is verifiable)",
         )
         expect(
             release.get("draft") is False and release.get("prerelease") is True,

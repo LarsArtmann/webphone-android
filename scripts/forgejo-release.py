@@ -29,6 +29,7 @@ Exit codes: 0 = published (or check OK), 1 = publish failed,
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
 import os
@@ -43,6 +44,31 @@ from typing import BinaryIO
 
 DEFAULT_BASE_URL = os.environ.get("FORGEJO_BASE_URL", "https://forgejo.home.lan")
 DEFAULT_REPO = os.environ.get("FORGEJO_REPO", "lars/webphone-android")
+
+
+def asset_digest(asset: Path) -> str:
+    """The sha256 of one asset, so a download can be verified off the forge."""
+    digest = hashlib.sha256()
+    with asset.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def release_body(notes: str, assets: list[Path]) -> str:
+    """The notes plus a `sha256sum`-shaped digest block for every asset.
+
+    The forge serves the APK over an unverified TLS session to Obtainium
+    (internal CA), so the release body is the one trustworthy place a
+    human can check that a 45 MB download is the artifact the gate
+    signed. Appended, never substituted: the notes file owns its prose.
+    """
+    if not assets:
+        return notes
+
+    lines = [notes.rstrip(), "", "### sha256", ""] if notes.strip() else ["### sha256", ""]
+    lines += [f"{asset_digest(asset)}  {asset.name}" for asset in assets]
+    return "\n".join(lines) + "\n"
 
 
 class ForgejoError(RuntimeError):
@@ -202,6 +228,7 @@ def publish(args) -> int:
             return 2
 
     notes = Path(args.notes_file).read_text() if args.notes_file else ""
+    body = release_body(notes, assets)
     base = args.base_url.rstrip("/")
     api = f"{base}/api/v1/repos/{args.repo}"
     opener = make_opener(token, args.insecure)
@@ -216,13 +243,17 @@ def publish(args) -> int:
             {
                 "tag_name": args.tag,
                 "name": args.name or args.tag,
-                "body": notes,
+                "body": body,
                 "draft": False,
                 "prerelease": args.prerelease,
             },
         )
     else:
         print(f"release {args.tag} already exists (id {release['id']}); reusing it")
+        if release.get("body") != body:
+            # The digest block must never lie: a replaced asset changes it.
+            call(opener, "PATCH", f"{api}/releases/{release['id']}", {"body": body})
+            release["body"] = body
 
     release_id = release["id"]
     existing = {asset["name"]: asset for asset in release.get("assets") or []}
