@@ -62,35 +62,65 @@ The buildflow pipeline is green: `BuildFlow passed with warnings, 39/47, exit 0`
 7. **When a report has no `## f)`, treat that as a defect to fix, not a candidate to archive.**
 8. **Keep the archive ritual small and frequent** (one or two reports per session) instead of letting 19 accumulate and then inventing a bulk-sweep session.
 
+## Follow-up pass (2026-12-01, later the same day)
+
+The ratchet was not left pinned. This pass drained it and closed four code
+gaps the first pass had only queued.
+
+- `audit-all` went 48 → 0. Every unharvested historical item now carries a
+  verdict: struck with evidence (a path, a commit, or a check that actually
+  ran), or struck with a route (the webphone lane, a ROADMAP question, or an
+  existing TODO_LIST row). `.docs-gates.json` lost `audit_max`, so the strict
+  fleet default applies and the next unharvested item is a NEW item that the
+  session writing it must harvest.
+- Three new TODO_LIST rows hold the work that is genuinely open and had no
+  home: the dependency CVE pass (with the invisible `libwebrtc` named), Custom
+  Tab theming, and the prerelease-lane dry run. Two ROADMAP ideas (Architecture
+  tests; a TODO↔plan coverage cross-check) took the two items that are ideas
+  rather than tasks.
+- `scripts/abi-check.py` grew `--self-test` (six embedded fixtures, including
+  the trap where every ABI still holds some other `.so`), meta-proven by
+  breaking the verdict function, and `scripts/verify-gate.sh` step 9 runs it: a
+  green ABI verdict now proves the checker instead of proving it ran.
+- `scripts/forgejo-release.py` appends each asset's sha256 to the release body
+  and PATCHes the body when the notes change; `scripts/test-forgejo-release.py`
+  pins both arms against the mock forge.
+- `.buildflow.yml`'s stale comment ("no Python test suite", "the four scripts")
+  now names the seven scripts and the two self-check harnesses that run in the
+  gate.
+- Every touched report was dprint-formatted and the doc gates re-ran after each
+  write, not once at the end.
+
 ## f) Next (ranked)
 
 ~~1. Run `scripts/verify-gate.sh` whole on this tree and read `.gate-last-green` before claiming anything green.~~ done — GATE GREEN at 62b07f4 (2026-12-01 13:13 CET); .gate-last-green rewritten
 ~~2. Re-run `buildflow --fix --build-mode=full` and confirm the pipeline verdict, not just the repaired steps.~~ done — BuildFlow passed with warnings, 39/47, exit 0 (6 info findings, no errors)
-3. Drain the `audit-all` ratchet: harvest or annotate the 8 items in `2026-11-28_01-27` first, then lower `audit_max` to the new count in the same commit.
-4. Drain the 8 items in `2026-11-25_00-42` (lint-zero session) the same way.
-5. Add the missing `## f)` section to `2026-11-29_05-55`'s successor family or make the archive tool flag §f-less reports as a ship-time defect.
-6. Push both remotes (`origin` + `github`), then `scripts/mirror-lag.sh` to prove zero lag.
-7. `nix run nixpkgs#dprint -- fmt` over the five annotated reports, then `docs-gates rows --strict` again (the formatter-order canon).
-8. Run `emulator-train` once on Gradle 9.9.3 to honour the toolchain-jump rule even for a patch bump.
-9. Verify the `docs-gates` rerunHint work actually left the building: commit and tag exist (`v0.6.0`), `origin/main` is 5 behind local.
-10. Tick or re-scope the "BuildFlow: bump the docs-gates provider dependency" row against the deployed binary's corrected hint.
-11. Give `scripts/evidence-lint.py` a test — it is gate step 9 and has none.
-12. Add a `--verbose` note to the buildflow workflow doc: the `ruff` failure rendered as `[infrastructure:cmd.stream] wait for ruff: exit status 1`, which reads like tooling breakage, not lint findings.
-~~13. Confirm no second cookie store crept in while refactoring (standing rule, cheap grep).~~ done — the One cookie store rule stands in AGENTS.md (SessionApi bridges through the WebView CookieManager; never add a second store) — no refactor here needed the check
-13. Re-check `TODO_LIST.md` Ready table column shapes after the two malformed rows were repaired.
-14. Consider a `docs-gates` skip entry for `docs/status/README.md` if it ever gains items.
-15. Record in AGENTS.md that `.binary-checker.json` exists and why (one gotcha line).
-16. Audit the four remaining live reports that still fail `rows --strict` on non-§f tables (`2026-11-25_00-42` 3 tables, `2026-11-11_12-57` 4).
-17. Re-measure AGENTS.md/README size and decide whether the slimming row should be split.
-~~19. Re-verify the Gradle 9.9.3 `distributionSha256Sum` against the official `.sha256` (done once; cheap to repeat offline).~~ done — verified once this session: the official .sha256 for 9.9.3 is 4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b and it is what gradle-wrapper.properties pins
-18. Delete the stale `gradle-9.8.2-bin` wrapper distribution from `~/.gradle` (disk hygiene, not a repo change).
-~~21. Add `__pycache__/` to `.gitignore` if `scripts/` keeps producing one.~~ done — .gitignore:65 already carries **pycache**/
-19. Re-check the two android-lint findings after the Gradle bump: only `OldTargetApi` should remain, and that one is a documented hold.
-20. Wire the `audit_max` ratchet value into a periodic reminder (the gate already fails when it rises).
-21. Give the archive ritual a session-trigger rule: archive one resolved report whenever `docs/status/` reaches 15.
-22. Re-read the 2026-11-28 handoff reports and decide whether their §f items are foldable into the existing handoff TODO rows.
-23. Verify `evidence-lint` still resolves the five archived reports' cites (rglob covers `archived/`).
-24. Check `scripts/test-count-check.py` still agrees with 227 `@Test` after today's edits (it only reads test sources).
-25. Consider moving the `.docs-gates.json` rationale from AGENTS.md into `docs/` if AGENTS keeps growing.
-26. Re-run `python3 scripts/contrast-check.py` (untouched tokens today, but it is one command).
-27. Spot-check three archived reports' §a `h` annotations against `git show` and correct any that cite a commit that does not contain the claim.
+~~3. Drain the `audit-all` ratchet: harvest or annotate the 8 items in `2026-11-28_01-27` first, then lower `audit_max` to the new count in the same commit~~. done — the WHOLE live corpus is now annotated: 48 unharvested items → 0, and `.docs-gates.json` dropped `audit_max` so the strict fleet default applies
+~~4. Drain the 8 items in `2026-11-25_00-42` (lint-zero session) the same way~~. done — all eight carry a verdict or a route, and the row's stale `dependabot/*` premise was refuted (the remote carries only HEAD and main)
+
+1. Add the missing `## f)` section to `2026-11-29_05-55`'s successor family or make the archive tool flag §f-less reports as a ship-time defect.
+2. Push both remotes (`origin` + `github`), then `scripts/mirror-lag.sh` to prove zero lag.
+   ~~7. `nix run nixpkgs#dprint -- fmt` over the five annotated reports, then `docs-gates rows --strict` again (the formatter-order canon)~~. done — every touched report was formatted, then `docs-gates rows` and `docs-annotate` re-ran clean
+3. Run `emulator-train` once on Gradle 9.9.3 to honour the toolchain-jump rule even for a patch bump.
+4. Verify the `docs-gates` rerunHint work actually left the building: commit and tag exist (`v0.6.0`), `origin/main` is 5 behind local.
+5. Tick or re-scope the "BuildFlow: bump the docs-gates provider dependency" row against the deployed binary's corrected hint.
+6. Give `scripts/evidence-lint.py` a test — it is gate step 9 and has none.
+7. Add a `--verbose` note to the buildflow workflow doc: the `ruff` failure rendered as `[infrastructure:cmd.stream] wait for ruff: exit status 1`, which reads like tooling breakage, not lint findings.
+   ~~13. Confirm no second cookie store crept in while refactoring (standing rule, cheap grep).~~ done — the One cookie store rule stands in AGENTS.md (SessionApi bridges through the WebView CookieManager; never add a second store) — no refactor here needed the check
+   ~~13. Re-check `TODO_LIST.md` Ready table column shapes after the two malformed rows were repaired~~. done — `docs-gates rows TODO_LIST.md` reports the file clean
+8. Consider a `docs-gates` skip entry for `docs/status/README.md` if it ever gains items.
+9. Record in AGENTS.md that `.binary-checker.json` exists and why (one gotcha line).
+10. Audit the four remaining live reports that still fail `rows --strict` on non-§f tables (`2026-11-25_00-42` 3 tables, `2026-11-11_12-57` 4).
+11. Re-measure AGENTS.md/README size and decide whether the slimming row should be split.
+    ~~19. Re-verify the Gradle 9.9.3 `distributionSha256Sum` against the official `.sha256` (done once; cheap to repeat offline).~~ done — verified once this session: the official .sha256 for 9.9.3 is 4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b and it is what gradle-wrapper.properties pins
+12. Delete the stale `gradle-9.8.2-bin` wrapper distribution from `~/.gradle` (disk hygiene, not a repo change).
+    ~~21. Add `__pycache__/` to `.gitignore` if `scripts/` keeps producing one.~~ done — .gitignore:65 already carries **pycache**/
+13. Re-check the two android-lint findings after the Gradle bump: only `OldTargetApi` should remain, and that one is a documented hold.
+    ~~20. Wire the `audit_max` ratchet value into a periodic reminder (the gate already fails when it rises)~~. **Superseded** — there is no pin left to watch: the config now inherits strict
+14. Give the archive ritual a session-trigger rule: archive one resolved report whenever `docs/status/` reaches 15.
+    ~~22. Re-read the 2026-11-28 handoff reports and decide whether their §f items are foldable into the existing handoff TODO rows~~. done — all fourteen remaining items were struck with a route (webphone lane, ROADMAP question, or the existing device-proof TODO rows)
+    ~~23. Verify `evidence-lint` still resolves the five archived reports' cites (rglob covers `archived/`)~~. done — 72 TODO rows checked, 0 broken cites, with `archived/` in scope
+    ~~24. Check `scripts/test-count-check.py` still agrees with 227 `@Test` after today's edits (it only reads test sources)~~. done — gate step 2 passes with the same count
+15. Consider moving the `.docs-gates.json` rationale from AGENTS.md into `docs/` if AGENTS keeps growing.
+    ~~26. Re-run `python3 scripts/contrast-check.py` (untouched tokens today, but it is one command)~~. done — gate step 7 green (no token changed)
+    ~~27. Spot-check three archived reports' §a `h` annotations against `git show` and correct any that cite a commit that does not contain the claim~~. done — `d820810` (WakeLane + the flap-safe probe) and `a02377e` are as claimed here, and `7833160f`/`91ba5c7d` are real webphone commits matching their claim

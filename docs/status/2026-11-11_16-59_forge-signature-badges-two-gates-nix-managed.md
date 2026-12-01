@@ -186,39 +186,39 @@ of lars's keys (evo-x2 `SHA256:1hFd8eVR…`, MacBook `nix-declared`
 ## f) NEXT (ranked, this session's domain first)
 
 ~~1. Run `nix run .#deploy` (or arm `deploy-when-quiescent.sh --fire`)
-   in the next quiet window; expected: forgejo-ssh-keys unit restarts
-   via restartTriggers and reports all-`✓` (no-op convergence).~~
-   done — the deploy landed: AGENTS records both forge badge gates
-   converged by the `forgejo-ssh-keys` oneshot, proven by controlled
-   badge flips on `lars/sig-probe`.
+in the next quiet window; expected: forgejo-ssh-keys unit restarts
+via restartTriggers and reports all-`✓` (no-op convergence).~~
+done — the deploy landed: AGENTS records both forge badge gates
+converged by the `forgejo-ssh-keys` oneshot, proven by controlled
+badge flips on `lars/sig-probe`.
 2. After that deploy: `journalctl -u forgejo-ssh-keys` — verify the
-   three phases ran green under systemd (the only unproven link).
-   **→ routed: the journalctl check lives on the forge host, in the SystemNix lane.** <!-- fresh:skip: SystemNix lane, not this repo -->
+three phases ran green under systemd (the only unproven link).
+**→ routed: the journalctl check lives on the forge host, in the SystemNix lane.** <!-- fresh:skip: SystemNix lane, not this repo -->
 3. Owner: delete `lars/sig-probe` (UI; token lacks delete scope).
 4. Badge-check one forge-side commit actually signed by the MacBook
-   key (`SHA256:PCt1vy…`) once the SystemNix mirror carries one.
+key (`SHA256:PCt1vy…`) once the SystemNix mirror carries one.
 5. Turn the ad-hoc script dry-run harness (extract + substitute +
-   run-as-forgejo) into a fixture/test in SystemNix.
+run-as-forgejo) into a fixture/test in SystemNix.
 ~~6. Remove `/tmp/recon-*`, `/tmp/drvshow.json`, `/tmp/final-unit-script.sh`,
-   `/tmp/systemnix-deploy-*.log`.~~
-   done — verified 2026-12-01: none of those `/tmp` paths exist any more.
+`/tmp/systemnix-deploy-*.log`.~~
+done — verified 2026-12-01: none of those `/tmp` paths exist any more.
 7. After a settling period (e.g. next successful forge dump/backup
-   cycle), delete the 86 MB `forgejo-pre-email-insert-20261111.db`.
+cycle), delete the 86 MB `forgejo-pre-email-insert-20261111.db`.
 8. Add the `jq -e` membership-trap lesson to crush-config
-   `references/lessons.md` (it has bitten SystemNix's module logic
-   once and this session's surgical probe once).
+`references/lessons.md` (it has bitten SystemNix's module logic
+once and this session's surgical probe once).
 9. SystemNix: little `deploy-pressure-report` helper (stalled scopes +
-   process trees + the io_uring discriminator) to make the gate's
-   remedy one command.
+process trees + the io_uring discriminator) to make the gate's
+remedy one command.
 10. Module upgrade checklist line: forgejo bumps re-verify
-    `email_address`/`public_key` schema assumptions.
+`email_address`/`public_key` schema assumptions.
 11. Consider declaring `forgejo.userEmails` for any OTHER forge users
-    that will ever sign commits (hermes-agent currently has none).
+that will ever sign commits (hermes-agent currently has none).
 12. webphone: the still-unanswered hand-push question — origin/main is
-    1 commit behind local now (was 3; something advanced it mid-day).
+1 commit behind local now (was 3; something advanced it mid-day).
 13. From the prior session's backlog (unchanged, pointers only):
-    `scripts/release-verify.sh` outside-in battery, x86_64 AVD runtime
-    proof, phone-side first Obtainium install.
+`scripts/release-verify.sh` outside-in battery, x86_64 AVD runtime
+proof, phone-side first Obtainium install.
 
 ## g) QUESTIONS (cannot be answered from the system)
 

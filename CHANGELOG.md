@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The ABI gate proves itself: `scripts/abi-check.py --self-test` checks the
+  verdict against six embedded fixtures (including the case where every
+  ABI still holds some other `.so`), and the build gate runs it, so a green
+  ABI verdict means the checker works rather than that it merely ran.
+- A published release now states each APK's sha256 in its body, so a
+  download can be verified even over the forge's unverified TLS session.
+
 ### Fixed
 
 - Correct the test-inventory counts this repo's AGENTS.md states (227
