@@ -10,7 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+
+- Correct the test-inventory counts this repo's AGENTS.md states (227
+  `@Test`, 355 JUnit cases; the line had said 165/230 since the
+  2026-11-27 batch landed, so every reader was told a stale figure).
 
 ## [0.2.3] - 2026-11-29
 

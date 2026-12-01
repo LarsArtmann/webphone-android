@@ -12,7 +12,7 @@ silently replaces.
 **Status: v0.1 scaffold, first runtime smoke done.** Load-bearing code is
 implemented but untested against LIVE infrastructure (the README
 "honesty contract" section lists the markers). There IS now: a JVM test
-source set (165 `@Test`, 230 JUnit cases with the SDK-31/34 pins: protocol unit tests + Robolectric smoke + the
+source set (227 `@Test`, 355 JUnit cases with the SDK-31/34 pins: protocol unit tests + Robolectric smoke + the
 deep-link/auth-detour surface + the wake-lane/session-watch verdicts,
 ktlint-gated) and a CI workflow
 (mirrored to GitHub 2026-10-25; the `push`/`pull_request`/
@@ -555,7 +555,7 @@ tracked in TODO_LIST.
   `.editorconfig` (it produces `{ Unit }` branches that the
   warnings-as-errors compiler rejects); `blank-line-between-when-
   conditions` is on.
-- **`forkEvery = 1` is free (measured 2026-11-27, 230 cases)**: the
+- **`forkEvery = 1` is free (measured 2026-11-27 on 230 cases, 355 since)**: the
   suite took 170 s with a fresh JVM per class and 181 s in one JVM, so
   the wedge-proof fence stays; never trade it for a "speed-up".
 - **`scripts/device-deploy.sh` is the deploy dance** (emulator-proven
@@ -589,8 +589,8 @@ tracked in TODO_LIST.
   `7879ec6` is that accident). `--paths` is required (the fingerprint);
   the two commands see the same relative paths, in the copy.
 - **SDK-floor pins: every Robolectric class carries
-  `@Config(sdk = [31, 34])`** (minSdk and the `addCall` floor; 230 cases
-  on 2026-11-27). The ONE exception is API-34-only code by contract:
+  `@Config(sdk = [31, 34])`** (minSdk and the `addCall` floor; 355 cases
+  on 2026-12-01). The ONE exception is API-34-only code by contract:
   `TelecomOutgoingAttributesTest` (`CallAttributes` throws on 31, which
   is correct: 31-33 dial directly). The API-floor run found that one for
   free; keep the pins when adding a class.

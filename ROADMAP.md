@@ -77,10 +77,14 @@ after it — none actionable today.
 
 Raw ideas:
 
-- OAuth outside the WebView: Custom Tabs + an App-Link callback would
-  give the IdP its own hardened browser surface (no in-shell navigation
-  policy to bend, no shared cookie jar) — it needs the server to serve
-  `assetlinks.json` and a redirect target that lands back in the app
+- OAuth outside the WebView — SHIPPED IN PART (0.2.3): the begin hop
+  opens the system browser and a private-use return link lands back in
+  the shell, so the IdP already gets its own hardened browser surface
+  (no in-shell navigation policy to bend, no shared cookie jar). Reword
+  the remainder to the verified-App-Link half: serve `assetlinks.json`
+  from the stack so an `https://<origin>/auth/finish` return address can
+  replace the custom scheme any app may claim (R18 + the passkey
+  `get_login_creds` relation)
 - A detour TTL: today the blessing dies on the next origin commit/start
   or an explicit retry-clear, so a stalled dance keeps it indefinitely —
   a time cap would bound a dance that never completes
