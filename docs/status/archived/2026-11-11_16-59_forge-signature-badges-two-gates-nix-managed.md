@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-01 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Forge signature badges: the two-gate diagnosis, live fix, and SystemNix management
 
 Session: 2026-11-11, ~14:20–17:00. Trigger: user saw **"No known key
@@ -191,34 +196,65 @@ via restartTriggers and reports all-`✓` (no-op convergence).~~
 done — the deploy landed: AGENTS records both forge badge gates
 converged by the `forgejo-ssh-keys` oneshot, proven by controlled
 badge flips on `lars/sig-probe`.
-2. After that deploy: `journalctl -u forgejo-ssh-keys` — verify the
-three phases ran green under systemd (the only unproven link).
-**→ routed: the journalctl check lives on the forge host, in the SystemNix lane.** <!-- fresh:skip: SystemNix lane, not this repo -->
-3. Owner: delete `lars/sig-probe` (UI; token lacks delete scope).
-4. Badge-check one forge-side commit actually signed by the MacBook
-key (`SHA256:PCt1vy…`) once the SystemNix mirror carries one.
-5. Turn the ad-hoc script dry-run harness (extract + substitute +
-run-as-forgejo) into a fixture/test in SystemNix.
+
+~~2. After that deploy: `journalctl -u forgejo-ssh-keys` — verify the
+three phases ran green under systemd (the only unproven link).~~
+**→ routed: the journalctl check names a unit on the forge host, so it
+belongs to the SystemNix lane, not this repo.**
+
+~~3. Owner: delete `lars/sig-probe` (UI; token lacks delete scope).~~
+**→ routed: owner UI action on the forge (the release token carries
+`write:repository,read:user` and cannot delete a repo).**
+
+~~4. Badge-check one forge-side commit actually signed by the MacBook
+key (`SHA256:PCt1vy…`) once the SystemNix mirror carries one.~~
+**→ routed: the MacBook key and the mirrored commit live in SystemNix.**
+
+~~5. Turn the ad-hoc script dry-run harness (extract + substitute +
+run-as-forgejo) into a fixture/test in SystemNix.~~
+**→ routed: the harness belongs to the SystemNix repo's tests.**
+
 ~~6. Remove `/tmp/recon-*`, `/tmp/drvshow.json`, `/tmp/final-unit-script.sh`,
 `/tmp/systemnix-deploy-*.log`.~~
 done — verified 2026-12-01: none of those `/tmp` paths exist any more.
-7. After a settling period (e.g. next successful forge dump/backup
-cycle), delete the 86 MB `forgejo-pre-email-insert-20261111.db`.
-8. Add the `jq -e` membership-trap lesson to crush-config
+
+~~7. After a settling period (e.g. next successful forge dump/backup
+cycle), delete the 86 MB `forgejo-pre-email-insert-20261111.db`.~~
+**→ routed: a file on the forge host, under the SystemNix backup cycle.**
+
+~~8. Add the `jq -e` membership-trap lesson to crush-config
 `references/lessons.md` (it has bitten SystemNix's module logic
-once and this session's surgical probe once).
-9. SystemNix: little `deploy-pressure-report` helper (stalled scopes +
+once and this session's surgical probe once).~~
+**→ routed: `references/lessons.md` is a crush-config file (verified
+2026-12-01 absent: the file's jq lesson covers `// empty`, not
+`jq -e` membership), so the entry is a commit in that repo.**
+
+~~9. SystemNix: little `deploy-pressure-report` helper (stalled scopes +
 process trees + the io_uring discriminator) to make the gate's
-remedy one command.
-10. Module upgrade checklist line: forgejo bumps re-verify
-`email_address`/`public_key` schema assumptions.
-11. Consider declaring `forgejo.userEmails` for any OTHER forge users
-that will ever sign commits (hermes-agent currently has none).
-12. webphone: the still-unanswered hand-push question — origin/main is
-1 commit behind local now (was 3; something advanced it mid-day).
-13. From the prior session's backlog (unchanged, pointers only):
+remedy one command.~~
+**→ routed: SystemNix lane.**
+
+~~10. Module upgrade checklist line: forgejo bumps re-verify
+`email_address`/`public_key` schema assumptions.~~
+**→ routed: the checklist item belongs with the SystemNix forgejo module.**
+
+~~11. Consider declaring `forgejo.userEmails` for any OTHER forge users
+that will ever sign commits (hermes-agent currently has none).~~
+**→ routed: `services.forgejo.userEmails` is SystemNix configuration,
+and the decision is the owner's.**
+
+~~12. webphone: the still-unanswered hand-push question — origin/main is
+1 commit behind local now (was 3; something advanced it mid-day).~~
+**→ routed to TODO_LIST "Push `main` to both remotes" — re-measured
+2026-12-01: local is ahead of BOTH remotes and `github/main` lags
+`origin/main` by 9 commits.**
+
+~~13. From the prior session's backlog (unchanged, pointers only):
 `scripts/release-verify.sh` outside-in battery, x86_64 AVD runtime
-proof, phone-side first Obtainium install.
+proof, phone-side first Obtainium install.~~
+**→ routed: the x86_64 runtime proof is done (the train runs on the
+x86_64 AVD), the battery now has its own TODO_LIST row, and the
+Obtainium install is a phone row.**
 
 ## g) QUESTIONS (cannot be answered from the system)
 

@@ -11,8 +11,8 @@ that closed here were struck in place rather than restated.
 at 48 is now drained to **zero** and the pin is GONE (strict fleet
 default). Two gate gaps became real capabilities: the ABI checker now
 proves itself against embedded fixtures, and a published release now
-states its APK's sha256. Gate verdict: **GATE GREEN at `d24bc4d`**
-(`.gate-last-green`, 16:11 CET) and `docs-gates run .` **PASS** on all
+states its APK's sha256. Gate verdict: **GATE GREEN at `8d5f514`**
+(`.gate-last-green`, 16:18 CET) and `docs-gates run .` **PASS** on all
 ten gates with the strict audit.
 
 ## What did I forget? What could I have done better? What could I still improve?
@@ -109,13 +109,15 @@ It said "the four scripts are checked by ruff, mypy and bandit". There are
 seven python scripts and two self-check harnesses that run in the gate.
 Reworded.
 
-### 6. `TODO_LIST.md`: five new rows, one stale row removed
+### 6. `TODO_LIST.md`: six new rows, one stale row removed
 
 New, because the work is real and had no home: the dependency CVE pass
 (with the invisible `libwebrtc` named), Custom Tab theming (+ warm-up),
-the prerelease-lane dry run, the key-rotation runbook, and the optional
-SARIF upload. Removed: the "drain the `audit-all` ratchet" row (done).
-`scripts/evidence-lint.py`: **72 rows, 0 broken cites**.
+the prerelease-lane dry run, the key-rotation runbook, the optional SARIF
+upload, and `scripts/release-verify.sh` (the outside-in release battery
+two reports point at, which had no row). Removed: the "drain the
+`audit-all` ratchet" row (done). `scripts/evidence-lint.py`: **73 rows,
+0 broken cites**.
 
 ### 7. `ROADMAP.md`: two ideas, one open question
 
@@ -151,10 +153,20 @@ numbers (it had two "13." and two "19." before).
   a fixture the Android shell decodes" and "docs: describe the native-shell
   sign-in handoff and its pinned wire fixture". Both claims match.
 
+### 11. The buildflow verdict
+
+`buildflow --fix --build-mode=full --budget 15m` → exit 0, **39/47, "passed
+with warnings", 8 findings (5 info)**, 19.1 s. The detect-only tools
+report `android-lint` 1 (the `OldTargetApi` version-lag info), `bandit` 4
+(a fake token and the harness's own `subprocess` use, all info) and —
+after the fix below — `mypy` 0. The perf advisory flags several steps
+slower than baseline (docs-gates +130%, lychee +69%), which is the
+strict-audit replay plus a cold cache, not a code change.
+
 ### 11. The gate
 
 - `nix develop -c bash scripts/verify-gate.sh` → **GATE GREEN**
-  (`last gate: GREEN at d24bc4d on 2026-12-01 16:11 CET (7 uncommitted
+  (`last gate: GREEN at 8d5f514 on 2026-12-01 16:18 CET (5 uncommitted
   path(s) on top of it)`). Steps 1-8 passed; step 9 ran the mock-forge
   test, the new ABI self-test, and evidence-lint.
 - `docs-gates run .` → **PASS**, 10/10 gates, with the strict audit.
@@ -163,6 +175,23 @@ numbers (it had two "13." and two "19." before).
 - `python3 scripts/abi-check.py --self-test` → 6/6 green; on the real
   debug APK → green for all four ABIs.
 - `python3 scripts/evidence-lint.py` → 72 rows, 0 broken.
+
+### 12. Cadence: one report fully annotated and archived
+
+Writing this report pushed `docs/status/` to 16 live files, and the
+cadence gate (threshold 15) went red — correctly. The archive ritual
+needs a report with **zero un-struck §f items**, and every old report
+still had tens. The smallest, and the one whose work is genuinely done or
+elsewhere, was `2026-11-11_16-59` (the forge-badge session): its ten
+remaining items were struck with nine routes (SystemNix lane, owner, the
+crush-config repo, the push row) and one done (`/tmp` cleanup, verified).
+`check-rows --strict` complete → `docs-gates archive . --apply` moved it
+to `docs/status/archived/` with its banner. Cadence: 15 live reports,
+oldest 20 days, **ARCHIVE-HEALTHY**.
+
+This is also the first evidence that the strict audit and the archive
+ritual compose: annotating an old report now means striking every item,
+not just the ones freshness happens to flag.
 
 ## b) PARTIALLY DONE
 
@@ -227,6 +256,15 @@ numbers (it had two "13." and two "19." before).
 6. **The 16-59 report's first repair left a dangling continuation**
    ("…(release" struck, "smoke)." not). Fixed by extending the strike over
    both lines.
+
+7. **My own mock handler introduced two `mypy-check` errors.** The new
+   `PATCH` branch reused the local name `release` in a scope where the
+   `GET` and `POST` branches had already typed it `dict`, so mypy reported
+   an assignment clash and a `next(..., None)` arg-type error in
+   `scripts/test-forgejo-release.py`. Caught by the buildflow pass and
+   fixed by naming the locals `found` / `target`; mypy is back to zero
+   findings. Worth remembering that the python harnesses ARE type-checked
+   even though the repo's suite is the JVM one.
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -293,7 +331,7 @@ new here.
 26. Check the release lane's `--post-publish` arm once against the mock forge (report 01-27 §f8).
 27. Confirm the nine-step gate's timings did not regress after the step-9 additions.
 28. Decide whether `abi-check.py --self-test` should also gate `release.sh` (today only the build gate runs it).
-29. Re-read `.gate-last-green` before any green claim (it says 7 uncommitted paths on top of `d24bc4d`).
+29. Re-read `.gate-last-green` before any green claim — it names HEAD and the dirty count, and this report's own stamp line is the only change after the last Gradle run.
 30. Keep `docs/status/README.md`'s index in sync with this report (the cadence gate owns the count).
 
 ## g) Questions I cannot answer myself

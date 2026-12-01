@@ -105,8 +105,8 @@ class MockForge:
         ):
             send(200, list(self.releases.values()))
         elif path.endswith("/releases/tags/v0.2.3") and request.command == "GET":
-            release = self.releases.get("v0.2.3")
-            send(200, release) if release else send(404, {"message": "not found"})
+            found = self.releases.get("v0.2.3")
+            send(200, found) if found else send(404, {"message": "not found"})
         elif "/assets" in path and request.command == "POST":
             match = re.search(rb'filename="([^"]+)"', body)
             name = match.group(1).decode() if match else "unknown"
@@ -120,15 +120,15 @@ class MockForge:
             request.command == "PATCH"
         ):
             release_id = int(path.rsplit("/", 1)[1])
-            release = next(
+            target = next(
                 (r for r in self.releases.values() if r["id"] == release_id), None
             )
-            if release is None:
+            if target is None:
                 send(404, {"message": "not found"})
                 return
-            release.update(json.loads(body))
+            target.update(json.loads(body))
             self.patched.append(release_id)
-            send(200, release)
+            send(200, target)
         elif "/assets/" in path and request.command == "DELETE":
             asset_id = int(path.rsplit("/", 1)[1])
             release = self.releases["v0.2.3"]
