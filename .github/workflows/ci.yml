@@ -73,6 +73,12 @@ jobs:
       - name: 16 KB page-alignment gate
         run: '"$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 app/build/outputs/apk/debug/app-debug.apk'
 
+      # Prove the ABI checker before trusting its verdict: a green gate
+      # over a broken checker is silence, not safety. The fixtures are
+      # built in a tmpdir, so this needs nothing but stdlib python3.
+      - name: ABI gate self-test
+        run: python3 scripts/abi-check.py --self-test
+
       # The universal-APK contract: every ABI's native libs must be in
       # the artifact (a dependency swap or stray abiFilters shrinks
       # lib/ silently, and only some device classes notice). Stdlib
@@ -133,6 +139,14 @@ jobs:
       # publish path is exercised on every push, not on release day.
       - name: Release client (mock forge)
         run: python3 scripts/test-forgejo-release.py
+
+      # Evidence links: every report/plan a TODO_LIST row cites must
+      # exist, and the lint's own fixtures must prove it still checks —
+      # the same two commands the local gate runs.
+      - name: Evidence-link lint + fixtures
+        run: |
+          python3 scripts/evidence-lint.py
+          python3 scripts/test-evidence-lint.py
 
       - name: Script lint (bash -n, py_compile)
         run: |

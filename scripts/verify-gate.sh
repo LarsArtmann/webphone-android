@@ -113,6 +113,9 @@ python3 scripts/test-forgejo-release.py
 python3 scripts/abi-check.py --self-test
 # Evidence links: every report/plan a TODO_LIST row cites must exist.
 python3 scripts/evidence-lint.py
+# The lint's own fixtures — a green citation verdict must mean it checked
+# something, not that it walked an empty tree.
+python3 scripts/test-evidence-lint.py
 
 sha="$(git rev-parse --short HEAD)"
 dirty="$(git status --porcelain | wc -l)"
