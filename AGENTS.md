@@ -584,10 +584,13 @@ tracked in TODO_LIST.
   the archived tree is closed history by the docs-health rule (every item
   there already carries a verdict). Replaying it forever left a red that
   no session could drain, which is how a gate stops being read.
-  `audit_max` stays at the fleet default (-1 = strict, zero tolerated),
-  so nothing about the live corpus is pinned. Never flip it back to
-  `"all"` to "restore rigor" — that re-opens closed history; drain the
-  live corpus instead.
+  `audit_max` is now GONE, so the fleet default (-1 = strict, zero
+  tolerated) applies: the live corpus was drained 48 → 0 on 2026-12-01
+  (every item struck with its verdict or routed to a TODO_LIST row), and
+  a strict gate is the honest state. Never reintroduce a pin to "get
+  green" — a new report's §f is harvested or annotated in the session
+  that writes it. Never flip the corpus back to `"all"` either: that
+  re-opens closed history.
 - **The gate is the LAST action after the last edit (burned twice on
   2026-11-27)**: a green run on an earlier tree proves nothing about the
   final one. Re-run `scripts/verify-gate.sh` WHOLE after the final
