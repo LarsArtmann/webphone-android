@@ -185,18 +185,23 @@ of lars's keys (evo-x2 `SHA256:1hFd8eVR…`, MacBook `nix-declared`
 
 ## f) NEXT (ranked, this session's domain first)
 
-~~1. Run `nix run .#deploy` (or arm `deploy-when-quiescent.sh --fire`)~~ done — the deploy landed: AGENTS records both forge badge gates converged by the forgejo-ssh-keys oneshot, proven by controlled badge flips on lars/sig-probe
+~~1. Run `nix run .#deploy` (or arm `deploy-when-quiescent.sh --fire`)
    in the next quiet window; expected: forgejo-ssh-keys unit restarts
-   via restartTriggers and reports all-`✓` (no-op convergence).
-2. After that deploy: `journalctl -u forgejo-ssh-keys` — verify the **→ routed: SystemNix lane — journalctl on the forge host is not this repo's work**
+   via restartTriggers and reports all-`✓` (no-op convergence).~~
+   done — the deploy landed: AGENTS records both forge badge gates
+   converged by the `forgejo-ssh-keys` oneshot, proven by controlled
+   badge flips on `lars/sig-probe`.
+2. After that deploy: `journalctl -u forgejo-ssh-keys` — verify the
    three phases ran green under systemd (the only unproven link).
+   **→ routed: the journalctl check lives on the forge host, in the SystemNix lane.** <!-- fresh:skip: SystemNix lane, not this repo -->
 3. Owner: delete `lars/sig-probe` (UI; token lacks delete scope).
 4. Badge-check one forge-side commit actually signed by the MacBook
    key (`SHA256:PCt1vy…`) once the SystemNix mirror carries one.
 5. Turn the ad-hoc script dry-run harness (extract + substitute +
    run-as-forgejo) into a fixture/test in SystemNix.
-~~6. Remove `/tmp/recon-*`, `/tmp/drvshow.json`, `/tmp/final-unit-script.sh`,~~ done — verified 2026-12-01: none of those /tmp paths exist any more
-   `/tmp/systemnix-deploy-*.log`.
+~~6. Remove `/tmp/recon-*`, `/tmp/drvshow.json`, `/tmp/final-unit-script.sh`,
+   `/tmp/systemnix-deploy-*.log`.~~
+   done — verified 2026-12-01: none of those `/tmp` paths exist any more.
 7. After a settling period (e.g. next successful forge dump/backup
    cycle), delete the 86 MB `forgejo-pre-email-insert-20261111.db`.
 8. Add the `jq -e` membership-trap lesson to crush-config
