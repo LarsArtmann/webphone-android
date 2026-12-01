@@ -248,54 +248,54 @@ All repaired on disk; two of them live on in history:
 
 1. Run `bash scripts/verify-gate.sh` WHOLE on `HEAD`; read `.gate-last-green`. Nothing else is worth much before that.
 2. Owner: decide the push (see g2). `origin/main` is at a commit whose tests do not compile.
-3. Owner: decide the server-half scope (see g1).
-4. Emulator proof of the browser hop, server-independent: stub on the host that 303s to `cloud.larsartmann.webphone://auth/finish?…`; `am start` it in the browser; logcat must show `SignInHandoff: return link without an open attempt — ignored`. If Chrome does not follow it, the design changes here and nothing else matters.
-5. The same hop with an OPEN attempt, to prove the intent reaches the shell and the tab closes.
-6. Server half in webphone: `internal/server/auth/sso_handoff.go` (ticket store: 32 random bytes, sha256 key, single use, 2-minute TTL, swept on issue).
-7. Server: `SSOBegin` reads `shell` + `app_state` (shape `[A-Za-z0-9_-]{16,128}`, else 400) and parks the `wp_sso_shell` cookie with the other attempt cookies' attributes.
-8. Server: `SSOCallback` with the shell cookie mints the row, delivers NO cookie, 303s to the return URI; failures stay on `/login?sso_error=…`.
-9. Server: `SSOFinish` (`X-WebPhone-Shell` header required, else 400; live ticket → cookie + CSRF rotate + `303 /`; anything else → `303 /login?sso_error=stale`), under the login limiter.
-10. Server: capability route (`204`, `no-store`), both new routes inside the existing `deps.SSO != nil` block.
-11. Server: split `mintSession` into row birth + delivery so the handoff mints without delivering (no second birth path).
-12. Server: Go tests (capability on/off, begin params, the full begin→callback→finish→`/api/session` chain, refusal vectors, single use, expiry), then `nix fmt`, `buildflow`, the CHANGELOG `[Unreleased]` line; check the `server` depth pin (5300) and `changelog-guard`.
-13. The cross-repo draft `docs/drafts/2026-11-28_webphone-oidc-shell-handoff.md` with the contract table above, the security reasoning (nonce fence, header requirement, TTLs) and the source receipts.
-14. Extend `scripts/loopback-live-check.sh` + `LoopbackLiveContractTest`: with OAuth2 env set the loopback binary must answer the probe 204, a junk ticket `303 /login?sso_error=stale`, a header-less redemption 400.
-15. Emulator, then phone: the full dance against the live stack once it runs the server half (Pocket ID passkey in the browser, return, redemption, line pill climbs).
-16. Android Lint on the new code; fix whatever it names.
-17. `ktlintCheck`; `scripts/test-count-check.py`.
-18. `assembleRelease` (R8 with `androidx.browser`), zipalign, ABI gate, contrast, `dprint check`; the emulator train after the dependency jump.
-19. `scripts/meta-prove.sh` on the pins that guard a behaviour: the nonce fence (`takeTicket`), the held tap (lane `AWAIT_SUPPORT`), single use, the cookie landing, the manifest pin.
-20. Docs: `AGENTS.md` (architecture table row for `SignInHandoff`, control-flow step 1, gotchas: the Pocket ID verdict, the return scheme pairing, the lanes; refresh the counts from the XML).
-21. Docs: `docs/DOMAIN_LANGUAGE.md` (sign-in handoff, handoff ticket, shell nonce, browser lane, detour lane).
-22. Docs: `FEATURES.md` row for the browser lane (`PARTIALLY_FUNCTIONAL`: JVM-proven, blocked on the stack half and a device train); reword the "In-app OIDC login (auth detour)" row.
-23. Docs: `TODO_LIST.md`: split the assetlinks row (IdP-host `get_login_creds` half: dead for Pocket ID, cite #1845; App-Link half stands); add the server-half row, the device-train row, the emulator-hop row.
-24. Docs: `ROADMAP.md` auth surface: the "OAuth outside the WebView" idea moved out of raw ideas; add the App-Link return form and the failure relay as the new raw ideas.
-25. Docs: `CHANGELOG.md` `[Unreleased]`; README honesty markers.
-26. Annotate the 2026-11-11 assetlinks draft as superseded for Pocket ID; keep the draft.
-27. Visible feedback for a held tap; make the hold die on Back and on navigation.
-28. One probe per origin per process; re-ask on origin change only.
-29. Tests to add: a renderer rebuild mid-hold cancels the held tap; `retry()`/`loadUri()` abandon it; a recreated shell (day/night switch re-runs `onCreate` with the same intent) does not redeem twice; the token-shape boundaries 16 and 128; a second `begin` while one attempt is open.
-30. Server option to weigh: also reject a redemption whose `Sec-Fetch-Site` is `cross-site` (belt behind the header requirement).
-31. Server option to weigh: relay IdP refusals back to the shell (`error=` on the return URI) so the user never has to read the browser tab.
-32. Decide whether the attempt's stale `Intent` should be cleared from `MainActivity` after redemption (`setIntent` to the launcher intent).
-33. Confirm no nonce or ticket reaches logcat from OUR code (system `ActivityTaskManager` logs intent URIs; note it in the security comment).
-34. Custom Tab theming: brand-green toolbar via `setDefaultColorSchemeParams`, light and dark.
-35. Optional `CustomTabsSession` warm-up so the first tap opens faster.
-36. Make the four comment sites true (server file, `AndroidShellFinishURL`, the draft) or reword them.
-37. A shared contract artifact, as the repo already does for JSON: webphone renders the handoff URL shapes into `docs/contracts/wire/`, this repo vendors and `WireContractTest` pins them (`scripts/sync-wire-fixtures.sh --check`).
-38. `scripts/assetlinks.sh`: annotate that the `get_login_creds` relation it emits serves an RP with a configurable origin list (webphone's own passkey lane), not Pocket ID.
-39. webphone side after the code: NixOS module needs no new knob (the return URI is a constant); document it in the stack runbook and `docs/lessons.md`.
-40. `scripts/ci-rehearsal.sh` once the gate is green (CI itself has never executed).
-41. Owner: version bump and the `## [0.2.x]` changelog section if this should ship with the next release.
-42. Ask (or check) whether an auto-push now exists for this repo: `origin/main` moved to `df43767` without a push from this session.
-43. Coordinate build slots with the `crush-daily` sessions (load average 65 during this run).
-44. Keep the WebView detour for stacks whose IdP can authenticate in a WebView; decide whether the shell should SAY so when a Pocket ID-style stack has no handoff (today it silently takes a lane that cannot complete).
-45. Sanity-check the live Pocket ID version against #1845's reporter's 2.18.0 before quoting the verdict in the README.
-46. Accessibility: the failure toast is a `Toast`; consider an `announce`-style live region as the island does.
-47. Re-read `AGENTS.md` "Process rules" (claim-drift grep over `scripts/` and `docs/`, summary-vs-source diff) before closing: both were skipped by this session.
-48. Record the two lesson candidates in `AGENTS.md`: batch-edit partial-failure reports lie; on this repo every on-disk state must compile because the daemon commits within minutes.
-49. After the server half lands: re-vendor wire fixtures and re-run `scripts/sync-wire-fixtures.sh --check`.
-50. Final whole gate on the FINAL tree, then `.gate-last-green`, then report.
+   ~~3. Owner: decide the server-half scope (see g1).~~ **Superseded — the server half landed in webphone — see the 2026-11-28_14-33 and 2026-11-29_07-06 reports; the scope question answered itself.**
+3. Emulator proof of the browser hop, server-independent: stub on the host that 303s to `cloud.larsartmann.webphone://auth/finish?…`; `am start` it in the browser; logcat must show `SignInHandoff: return link without an open attempt — ignored`. If Chrome does not follow it, the design changes here and nothing else matters.
+4. The same hop with an OPEN attempt, to prove the intent reaches the shell and the tab closes.
+5. Server half in webphone: `internal/server/auth/sso_handoff.go` (ticket store: 32 random bytes, sha256 key, single use, 2-minute TTL, swept on issue).
+6. Server: `SSOBegin` reads `shell` + `app_state` (shape `[A-Za-z0-9_-]{16,128}`, else 400) and parks the `wp_sso_shell` cookie with the other attempt cookies' attributes.
+7. Server: `SSOCallback` with the shell cookie mints the row, delivers NO cookie, 303s to the return URI; failures stay on `/login?sso_error=…`.
+8. Server: `SSOFinish` (`X-WebPhone-Shell` header required, else 400; live ticket → cookie + CSRF rotate + `303 /`; anything else → `303 /login?sso_error=stale`), under the login limiter.
+9. Server: capability route (`204`, `no-store`), both new routes inside the existing `deps.SSO != nil` block.
+   ~~11. Server: split `mintSession` into row birth + delivery so the handoff mints without delivering (no second birth path)~~. **→ routed to the webphone repo's backlog: `mintSession` still births AND delivers in one call (verified 2026-12-01 — `sso_handoff.go` calls `mintSession(w, r, ...)`); the CALLBACK is the site that must not deliver a cookie.**
+10. Server: Go tests (capability on/off, begin params, the full begin→callback→finish→`/api/session` chain, refusal vectors, single use, expiry), then `nix fmt`, `buildflow`, the CHANGELOG `[Unreleased]` line; check the `server` depth pin (5300) and `changelog-guard`.
+11. The cross-repo draft `docs/drafts/2026-11-28_webphone-oidc-shell-handoff.md` with the contract table above, the security reasoning (nonce fence, header requirement, TTLs) and the source receipts.
+12. Extend `scripts/loopback-live-check.sh` + `LoopbackLiveContractTest`: with OAuth2 env set the loopback binary must answer the probe 204, a junk ticket `303 /login?sso_error=stale`, a header-less redemption 400.
+13. Emulator, then phone: the full dance against the live stack once it runs the server half (Pocket ID passkey in the browser, return, redemption, line pill climbs).
+    ~~16. Android Lint on the new code; fix whatever it names.~~ done — the Android Lint gate is green with warningsAsErrors true, and it is the gate that would have named anything the new code broke
+14. `ktlintCheck`; `scripts/test-count-check.py`.
+15. `assembleRelease` (R8 with `androidx.browser`), zipalign, ABI gate, contrast, `dprint check`; the emulator train after the dependency jump.
+16. `scripts/meta-prove.sh` on the pins that guard a behaviour: the nonce fence (`takeTicket`), the held tap (lane `AWAIT_SUPPORT`), single use, the cookie landing, the manifest pin.
+17. Docs: `AGENTS.md` (architecture table row for `SignInHandoff`, control-flow step 1, gotchas: the Pocket ID verdict, the return scheme pairing, the lanes; refresh the counts from the XML).
+18. Docs: `docs/DOMAIN_LANGUAGE.md` (sign-in handoff, handoff ticket, shell nonce, browser lane, detour lane).
+19. Docs: `FEATURES.md` row for the browser lane (`PARTIALLY_FUNCTIONAL`: JVM-proven, blocked on the stack half and a device train); reword the "In-app OIDC login (auth detour)" row.
+20. Docs: `TODO_LIST.md`: split the assetlinks row (IdP-host `get_login_creds` half: dead for Pocket ID, cite #1845; App-Link half stands); add the server-half row, the device-train row, the emulator-hop row.
+21. Docs: `ROADMAP.md` auth surface: the "OAuth outside the WebView" idea moved out of raw ideas; add the App-Link return form and the failure relay as the new raw ideas.
+22. Docs: `CHANGELOG.md` `[Unreleased]`; README honesty markers.
+23. Annotate the 2026-11-11 assetlinks draft as superseded for Pocket ID; keep the draft.
+24. Visible feedback for a held tap; make the hold die on Back and on navigation.
+25. One probe per origin per process; re-ask on origin change only.
+26. Tests to add: a renderer rebuild mid-hold cancels the held tap; `retry()`/`loadUri()` abandon it; a recreated shell (day/night switch re-runs `onCreate` with the same intent) does not redeem twice; the token-shape boundaries 16 and 128; a second `begin` while one attempt is open.
+27. Server option to weigh: also reject a redemption whose `Sec-Fetch-Site` is `cross-site` (belt behind the header requirement).
+28. Server option to weigh: relay IdP refusals back to the shell (`error=` on the return URI) so the user never has to read the browser tab.
+29. Decide whether the attempt's stale `Intent` should be cleared from `MainActivity` after redemption (`setIntent` to the launcher intent).
+30. Confirm no nonce or ticket reaches logcat from OUR code (system `ActivityTaskManager` logs intent URIs; note it in the security comment).
+31. Custom Tab theming: brand-green toolbar via `setDefaultColorSchemeParams`, light and dark.
+32. Optional `CustomTabsSession` warm-up so the first tap opens faster.
+    ~~36. Make the four comment sites true (server file, `AndroidShellFinishURL`, the draft) or reword them.~~ done — the AndroidShellFinishURL symbol no longer exists in the tree, so the comment sites went with the rewrite into SignInHandoff
+33. A shared contract artifact, as the repo already does for JSON: webphone renders the handoff URL shapes into `docs/contracts/wire/`, this repo vendors and `WireContractTest` pins them (`scripts/sync-wire-fixtures.sh --check`).
+34. `scripts/assetlinks.sh`: annotate that the `get_login_creds` relation it emits serves an RP with a configurable origin list (webphone's own passkey lane), not Pocket ID.
+35. webphone side after the code: NixOS module needs no new knob (the return URI is a constant); document it in the stack runbook and `docs/lessons.md`.
+36. `scripts/ci-rehearsal.sh` once the gate is green (CI itself has never executed).
+37. Owner: version bump and the `## [0.2.x]` changelog section if this should ship with the next release.
+38. Ask (or check) whether an auto-push now exists for this repo: `origin/main` moved to `df43767` without a push from this session.
+39. Coordinate build slots with the `crush-daily` sessions (load average 65 during this run).
+40. Keep the WebView detour for stacks whose IdP can authenticate in a WebView; decide whether the shell should SAY so when a Pocket ID-style stack has no handoff (today it silently takes a lane that cannot complete).
+41. Sanity-check the live Pocket ID version against #1845's reporter's 2.18.0 before quoting the verdict in the README.
+42. Accessibility: the failure toast is a `Toast`; consider an `announce`-style live region as the island does.
+43. Re-read `AGENTS.md` "Process rules" (claim-drift grep over `scripts/` and `docs/`, summary-vs-source diff) before closing: both were skipped by this session.
+44. Record the two lesson candidates in `AGENTS.md`: batch-edit partial-failure reports lie; on this repo every on-disk state must compile because the daemon commits within minutes.
+45. After the server half lands: re-vendor wire fixtures and re-run `scripts/sync-wire-fixtures.sh --check`.
+46. Final whole gate on the FINAL tree, then `.gate-last-green`, then report.
 
 ## g) QUESTIONS I CANNOT ANSWER MYSELF
 

@@ -185,51 +185,53 @@ Docs:
 3. Re-run `emulator-train.sh --release` and `emulator-verify.sh` after the
    timeout changes.
 4. Remove hard-coded test counts from AGENTS.md and FEATURES.md.
-~~5. Squash decision for the daemon-blob history (owner).~~ **→ routed: AGENTS carries the daemon-blob remedy (amend only after proving the blob holds solely this session's paths); the squash itself stays the owner's call.**
-6. Split AGENTS.md Gotchas into `docs/reference/*.md` (owner nod; M082).
-7. Reword the `.buildflow.yml` "no Python test suite" comment.
-8. Exercise `--post-publish` against the mock forge (a `--fake-publish`
+   ~~5. Squash decision for the daemon-blob history (owner).~~ **→ routed: AGENTS carries the daemon-blob remedy (amend only after proving the blob holds solely this session's paths); the squash itself stays the owner's call.**
+5. Split AGENTS.md Gotchas into `docs/reference/*.md` (owner nod; M082).
+   ~~7. Reword the `.buildflow.yml` "no Python test suite" comment.~~ done — .buildflow.yml now says seven python scripts, names the two self-check harnesses, and points at verify-gate step 9
+6. Exercise `--post-publish` against the mock forge (a `--fake-publish`
    mode in `release.sh`).
-~~9. d7 proof on the emulator with a live call.~~ **→ routed to TODO_LIST ("Prove the d7 fix on the emulator")**
-10. Device train for the 2026-11-25 batch.
-11. `ring-diagnose.sh` on the Edge 60.
-12. Phone notification inventory (four lock-screen icons).
-13. Cut and publish 0.2.3 (owner) **→ TODO_LIST "Owner: cut and publish 0.2.3"**
-14. Back up the release key and prove a restore (owner).
-15. webphone#21 acceptance check in the webphone repo.
-16. Serve `assetlinks.json` on both hosts (cross-repo draft exists).
-17. Re-check the nixpkgs androidenv index for API 37 after the next
+   ~~9. d7 proof on the emulator with a live call.~~ **→ routed to TODO_LIST ("Prove the d7 fix on the emulator")**
+7. Device train for the 2026-11-25 batch.
+8. `ring-diagnose.sh` on the Edge 60.
+9. Phone notification inventory (four lock-screen icons).
+   ~~10. Cut and publish 0.2.3 (owner) **→ TODO_LIST "Owner: cut and publish 0.2.3"**~~ done — v0.2.3 is tagged and published (Forgejo release 2026-11-29) and `version.txt` already reads 0.2.4
+10. Back up the release key and prove a restore (owner).
+11. webphone#21 acceptance check in the webphone repo.
+12. Serve `assetlinks.json` on both hosts (cross-repo draft exists).
+13. Re-check the nixpkgs androidenv index for API 37 after the next
     `nix flake update`.
-18. targetSdk 37 after a device train.
-19. dependency-analysis retry under AGP 9.5.3.
-20. mockwebserver3 migration.
-21. Configuration-cache `problems=fail` when the ktlint plugin clears.
-22. Annotate and archive `2026-11-11_12-57` and `14-56` once their §f
+14. targetSdk 37 after a device train.
+15. dependency-analysis retry under AGP 9.5.3.
+16. mockwebserver3 migration.
+17. Configuration-cache `problems=fail` when the ktlint plugin clears.
+18. Annotate and archive `2026-11-11_12-57` and `14-56` once their §f
     chains are represented.
-23. Evidence-path prefix sweep in the archived reports.
-24. Loopback live-check against a real deployment (the other session's
+19. Evidence-path prefix sweep in the archived reports.
+20. Loopback live-check against a real deployment (the other session's
     script; run it once on this side).
-25. A screenshot-fraction tap helper for emulator scripts.
-26. `docs-gates` upstream `status-items` fold guard.
-27. Make the emulator-verify pass part of the train (one entry point).
-28. A pin for `scripts/verify-gate.sh` itself (a failing step must fail
+    ~~25. A screenshot-fraction tap helper for emulator scripts.~~ **Won't implement — AGENTS forbids scaling taps from screenshots (the estimate drifted over 100 px); uiautomator dump bounds is the rule, so the helper would encode the wrong idea.**
+21. `docs-gates` upstream `status-items` fold guard.
+22. Make the emulator-verify pass part of the train (one entry point).
+23. A pin for `scripts/verify-gate.sh` itself (a failing step must fail
     the gate; one negative run per step).
-29. GitHub Actions billing (owner) and one real CI log.
-30. Push `main` to both remotes and check `scripts/mirror-lag.sh`.
-31. Obtainium on the phone (owner) **→ TODO_LIST "Connect the phone to Obtainium"**
-32. Reconcile the "v0.1 scaffold" status line with `version.txt` 0.2.3.
-33. `META-INF`/proguard keep-rule review after the AGP bump (release
-    smoke).
-34. ntfy read-auth decision (owner).
-35. The eight ROADMAP open questions (owner) **→ TODO_LIST "Owner: review the 8 ROADMAP Open questions"**
-36. Prerelease lane dry run: publish a `0.2.3-rc` as prerelease to prove
+24. GitHub Actions billing (owner) and one real CI log.
+25. Push `main` to both remotes and check `scripts/mirror-lag.sh`.
+26. Obtainium on the phone (owner) **→ TODO_LIST "Connect the phone to Obtainium"**
+27. Reconcile the "v0.1 scaffold" status line with `version.txt` 0.2.3.
+    ~~33. `META-INF`/proguard keep-rule review after the AGP bump (release
+    smoke).~~ done — assembleRelease runs R8 and installs on the AVD;
+    app/proguard-rules.pro keeps org.webrtc and FcmReceiver, and the ABI
+    gate holds on the shrunk artifact.
+28. ntfy read-auth decision (owner).
+29. The eight ROADMAP open questions (owner) **→ TODO_LIST "Owner: review the 8 ROADMAP Open questions"**
+30. Prerelease lane dry run: publish a `0.2.3-rc` as prerelease to prove
     Obtainium ignores it (needs a version scheme decision).
-37. Add `scripts/ci-rehearsal.sh` to AGENTS "Build and verify" block.
-~~38. Key-rotation doc linked from the release script's `--init-key`
+31. Add `scripts/ci-rehearsal.sh` to AGENTS "Build and verify" block.
+    ~~38. Key-rotation doc linked from the release script's `--init-key`
     output.~~ **→ routed to TODO_LIST (Key-rotation runbook)**
-39. A `--check` mode for the pre-push hook that only prints whether the
+32. A `--check` mode for the pre-push hook that only prints whether the
     marker matches HEAD.
-40. Emulator train on a second ABI (arm64 image) once one is in nixpkgs.
+33. Emulator train on a second ABI (arm64 image) once one is in nixpkgs.
 
 ## g) QUESTIONS I CANNOT ANSWER MYSELF
 
