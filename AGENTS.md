@@ -207,8 +207,8 @@ nix develop .#emulator -c bash scripts/emulator-smoke.sh   # keeps the emulator 
 - Version bumps: `gradle/libs.versions.toml` is the only place. Dependabot
   has never opened a PR on this repo (root cause in the 2026-11-25 00:42
   report); the gate's version-lag report is the live drift signal —
-  drift is printed, never fatal. Toolchain as of 2026-11-27: Gradle
-  9.9.2, AGP 9.5.3, Robolectric 4.18.1, ktlint-gradle 14.2.0 with the
+  drift is printed, never fatal. Toolchain as of 2026-12-01: Gradle
+  9.9.3, AGP 9.5.3, Robolectric 4.18.1, ktlint-gradle 14.2.0 with the
   engine pinned to 1.8.0 (catalog key `ktlintEngine`).
 
 ## Architecture
@@ -404,7 +404,7 @@ tracked in TODO_LIST.
 - `POST_NOTIFICATIONS` is requested in context — once registration
   proves the session works — not on a cold launch (API 33+).
 - **AGP 9 built-in Kotlin** (since the 2026-10-28 toolchain jump:
-  Gradle 9.9.2 + AGP 9.5.2 + Kotlin 2.4.21): the
+  Gradle 9.9.2, since patched to 9.9.3; AGP 9.5.2 + Kotlin 2.4.21): the
   `org.jetbrains.kotlin.android` plugin is GONE from both plugin
   blocks (incompatible with built-in Kotlin) and `android.kotlinOptions{}`
   no longer exists (jvmTarget follows `compileOptions.targetCompatibility`).
@@ -579,6 +579,15 @@ tracked in TODO_LIST.
   `docs/status/…` path and plan id a TODO_LIST row cites must exist
   (status AND planning trees, live or archived). Fix the cite, never
   widen the lint.
+- **`.docs-gates.json` pins `audit_corpus: "unarchived"` (2026-12-01)**:
+  the freshness `--audit-all` replay judges LIVE reports only, because
+  the archived tree is closed history by the docs-health rule (every item
+  there already carries a verdict). Replaying it forever left a red that
+  no session could drain, which is how a gate stops being read.
+  `audit_max` stays at the fleet default (-1 = strict, zero tolerated),
+  so nothing about the live corpus is pinned. Never flip it back to
+  `"all"` to "restore rigor" — that re-opens closed history; drain the
+  live corpus instead.
 - **The gate is the LAST action after the last edit (burned twice on
   2026-11-27)**: a green run on an earlier tree proves nothing about the
   final one. Re-run `scripts/verify-gate.sh` WHOLE after the final
