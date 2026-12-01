@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-01 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Session status: Compose UI migration assessment (exploration only, zero code)
 
 2026-11-10 16:43 · branch `main` · session scope: ONE user question
@@ -127,7 +132,7 @@ vs a Compose reality — task 43).
 
 ~~9. `WebPhoneTheme`: resolve `wp*` attrs once per configuration into a CompositionLocal palette (reuse `themeColor`); ZERO `Color(0xFF…)` constants.~~ NOT-DO — WebPhoneTheme was migration scaffolding; the token system stays programmatic per AGENTS ("Design tokens, not hardcoded colors": wp* attrs resolved through the View theme)
 ~~10. Compose equivalents of the Design.kt vocabulary: `iconButton` (48dp floor), `pillBackground`, `roundedBackground`, `circleBackground` — ripple inside the silhouette preserved.~~ NOT-DO — the Design.kt helper vocabulary stays View-land (ROADMAP "Jetpack Compose: NOT now"); no Compose equivalents to build
-    ~~11. `pulse` → `rememberInfiniteTransition`, still gated on `animationsEnabled()`.~~ Won't implement — Compose is NOT-now by ROADMAP decision; the assessment owns the migration notes
+~~11. `pulse` → `rememberInfiniteTransition`, still gated on `animationsEnabled()`.~~ Won't implement — Compose is NOT-now by ROADMAP decision; the assessment owns the migration notes
 ~~11. Call screen stays fixed-dark; `Theme.WebPhone.Call` remains the activity theme.~~ Verified — AndroidManifest.xml:116 keeps `Theme.WebPhone.Call` on CallActivity, uiMode stays out of configChanges (:52 deliberate-comment, :61, :117); the call screen is unchanged
 ~~12. READ `scripts/contrast-check.py` before any token work — verify the inherited mechanics claim (defect 4).~~ Verified — scripts/contrast-check.py:3-4 and :29-31: it parses the REAL tokens from res/values/colors.xml + res/values-night/colors.xml against scripts/contrast-pairs.json (WCAG 4.5:1 / 3:1) — the inherited mechanics claim (defect 4) holds
 ~~13. uiMode stays OUT of `configChanges`; verify day/night re-resolve on the emulator (Robolectric cannot catch it).~~ NOT-DO — the emulator re-resolve check was Compose-migration-scoped; uiMode is deliberately NOT in configChanges on any activity (AndroidManifest.xml:52) and nothing changed since
@@ -157,7 +162,7 @@ vs a Compose reality — task 43).
 ~~29. Duration ticker as a `LaunchedEffect` loop (no onTick view mutation).~~ NOT-DO — no LaunchedEffect ticker without Compose (ROADMAP "Jetpack Compose: NOT now"); the View-land ticker stays
 ~~30. Keypad card + toggle pads (`keypadCard`/`togglePad`/`keypadToggle`) as composables.~~ NOT-DO — no composables for keypadCard/togglePad/keypadToggle (ROADMAP "Jetpack Compose: NOT now"); the View helpers stay
 ~~31. Mic-permission flow re-checked under Compose.~~ NOT-DO — the re-check was Compose-port-scoped; the mic-permission flow is unchanged View-land behavior
-    ~~32. `scheduleEndAutoFinish` + `onNewIntent` re-collect semantics preserved.~~ Won't implement — same Compose NOT-now decision; the assessment preserves the semantics notes
+~~32. `scheduleEndAutoFinish` + `onNewIntent` re-collect semantics preserved.~~ Won't implement — same Compose NOT-now decision; the assessment preserves the semantics notes
 ~~32. Telecom/BT callbacks keep funneling through `CallEngine` (single-writer rule untouched).~~ Verified — CallEngine remains the single funnel: CallService.kt, CallConnectionService.kt, TelecomOutgoing.kt, SpeakerRoute.kt and CallActivity.kt all reference it (grep 2026-12-01); the single-writer rule is untouched
 ~~33. Emulator train for post-time CallStyle behaviors (platform rejection is device territory).~~ NOT-DO — "post-time" meant post-port; the port was rejected (ROADMAP "Jetpack Compose: NOT now"); device CallStyle verification is separately tracked in TODO_LIST (first-device-train row)
 
@@ -175,7 +180,7 @@ vs a Compose reality — task 43).
 ~~41. Reconcile AGP 9.4.1 (AGENTS.md) vs 9.5.1 (catalog): `git log` the toml, fix the AGENTS toolchain line — the d.2 split brain, still unreported in-repo.~~ Shipped — 624f81d (2026-11-27) fixed the AGENTS toolchain line to "Gradle 9.9.2 + AGP 9.5.2 + Kotlin 2.4.21" (AGENTS.md:407); the d.2 split brain is resolved in-repo
 ~~42. One version-drift sweep: diff every version AGENTS.md pins (Gradle 9.8.2, Kotlin 2.4.21, build-tools) against reality; single edit.~~ Shipped — 1ced5f2 added scripts/lint-lag-report.py and ROADMAP (2026-11-25) made drift "visible, not fatal" — the one-off sweep became a standing version-lag gate report instead
 ~~43. If Compose is adopted: rewrite the AGENTS "UI is programmatic in v0.1" convention line + the design-token rule (tokens stay XML, theme resolves via CompositionLocal) — else the doc lies.~~ NOT-DO — condition never fired: Compose was NOT adopted (ROADMAP "Jetpack Compose: NOT now"); AGENTS.md:632 "UI is programmatic in v0.1" is still true and correct
-    ~~44. FEATURES.md row for the UI framework when it changes.~~ NOT-DO — condition never fired: the UI framework is unchanged (ROADMAP Compose decision); FEATURES rows already name the programmatic UI
+~~44. FEATURES.md row for the UI framework when it changes.~~ NOT-DO — condition never fired: the UI framework is unchanged (ROADMAP Compose decision); FEATURES rows already name the programmatic UI
 ~~44. README honesty-contract markers update if the UI stack changes.~~ NOT-DO — the UI stack is unchanged (ROADMAP "Jetpack Compose: NOT now"); the README honesty markers stay as they are
 ~~45. Harvest this report's (f) into TODO_LIST.md via docs-health HARVEST — deferred to owner instruction (this session ends in WAIT).~~ NOT-DO — superseded by today's in-place status-items resolution of this §f list (docs-health annotate pass, 2026-12-01); no bulk HARVEST instruction ever came
 ~~46. List `docs/status/` + `docs/reviews/` for prior episodes (the self-review series convention; never checked this session).~~ Verified — docs/status/ holds 19 live reports (2026-11-10 through 2026-11-29) plus archived/; docs/reviews/ does not exist (checked 2026-12-01)

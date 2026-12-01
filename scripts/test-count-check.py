@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 - this repo's own JUnit XML, never untrusted input
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,7 +50,7 @@ def executed_cases() -> dict[str, int]:
     """Map each executed test method name to its case count across SDKs."""
     counts: dict[str, int] = {}
     for report in sorted(RESULTS_ROOT.rglob("TEST-*.xml")):
-        for case in ET.parse(report).getroot().iter("testcase"):
+        for case in ET.parse(report).getroot().iter("testcase"):  # nosec B314 - Gradle wrote this file, it is not external input
             name = case.get("name") or ""
             if name.startswith("[") or not name:
                 continue

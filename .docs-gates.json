@@ -1,3 +1,4 @@
 {
-  "audit_corpus": "unarchived"
+  "audit_corpus": "unarchived",
+  "audit_max": 48
 }
