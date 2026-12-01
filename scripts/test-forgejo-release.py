@@ -37,6 +37,7 @@ class MockForge:
         self.deleted_assets: list[str] = []
         self.token = "t0ken"
         self.requests: list[tuple[str, str]] = []
+        self.patched: list[int] = []
 
     def handler(self) -> type[BaseHTTPRequestHandler]:
         """A request-handler class bound to this mock's state."""
@@ -51,6 +52,9 @@ class MockForge:
                 forge.handle(self)
 
             def do_DELETE(self) -> None:
+                forge.handle(self)
+
+            def do_PATCH(self) -> None:
                 forge.handle(self)
 
             def log_message(self, format: str, *args: object) -> None:
@@ -112,6 +116,19 @@ class MockForge:
             asset = {"id": len(release["assets"]) + 1, "name": name, "size": len(apk)}
             release["assets"].append(asset)
             send(201, asset)
+        elif path.startswith("/api/v1/repos/lars/webphone-android/releases/") and (
+            request.command == "PATCH"
+        ):
+            release_id = int(path.rsplit("/", 1)[1])
+            release = next(
+                (r for r in self.releases.values() if r["id"] == release_id), None
+            )
+            if release is None:
+                send(404, {"message": "not found"})
+                return
+            release.update(json.loads(body))
+            self.patched.append(release_id)
+            send(200, release)
         elif "/assets/" in path and request.command == "DELETE":
             asset_id = int(path.rsplit("/", 1)[1])
             release = self.releases["v0.2.3"]
@@ -228,6 +245,22 @@ def main() -> int:
         expect(len(forge.deleted_assets) == 1, "a re-publish replaces the stale asset")
         expect(
             len(release["assets"]) == 1, "exactly one asset remains after the replace"
+        )
+        expect(not forge.patched, "a re-publish with identical notes does not PATCH")
+
+        notes.write_text("## notes\n\nrewritten\n")
+        third = run(
+            ["--tag", "v0.2.3", "--notes-file", str(notes), "--asset", str(apk)],
+            base,
+            forge.token,
+        )
+        expect(
+            third.returncode == 0 and forge.patched == [release["id"]],
+            "changed notes PATCH the release body (the digest block never lies)",
+        )
+        expect(
+            release.get("body", "").startswith("## notes\n\nrewritten\n"),
+            "the PATCHed body is the new notes plus the digest block",
         )
 
         missing = run(

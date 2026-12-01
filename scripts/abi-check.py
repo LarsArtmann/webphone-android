@@ -50,7 +50,9 @@ def missing_abis(entries: Iterable[str]) -> list[str]:
     fixtures, so the verdict logic is proven without an APK on disk.
     """
     present = set(entries)
-    return [abi for abi in REQUIRED_ABIS if f"lib/{abi}/{LOAD_BEARING_LIB}" not in present]
+    return [
+        abi for abi in REQUIRED_ABIS if f"lib/{abi}/{LOAD_BEARING_LIB}" not in present
+    ]
 
 
 def _embedded_apk(entries: Iterable[str]) -> zipfile.ZipFile:
@@ -71,14 +73,24 @@ def self_test() -> int:
     while WebRTC crashes on that device class.
     """
     every_abi = [f"lib/{abi}/{LOAD_BEARING_LIB}" for abi in REQUIRED_ABIS]
-    android_x_trap = [f"lib/{abi}/libdatastore_shared_counter.so" for abi in REQUIRED_ABIS]
+    android_x_trap = [
+        f"lib/{abi}/libdatastore_shared_counter.so" for abi in REQUIRED_ABIS
+    ]
 
     cases = [
         ("all four ABIs carry the bridge", every_abi, []),
         ("arm64-v8a dropped", every_abi[1:], ["arm64-v8a"]),
-        ("only a foreign .so per ABI (the androidx trap)", android_x_trap, list(REQUIRED_ABIS)),
+        (
+            "only a foreign .so per ABI (the androidx trap)",
+            android_x_trap,
+            list(REQUIRED_ABIS),
+        ),
         ("no lib/ entries at all", ["classes.dex"], list(REQUIRED_ABIS)),
-        ("x86 dropped, the rest present", [e for e in every_abi if "/x86/" not in e], ["x86"]),
+        (
+            "x86 dropped, the rest present",
+            [e for e in every_abi if "/x86/" not in e],
+            ["x86"],
+        ),
     ]
 
     failures = 0

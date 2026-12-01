@@ -66,7 +66,9 @@ def release_body(notes: str, assets: list[Path]) -> str:
     if not assets:
         return notes
 
-    lines = [notes.rstrip(), "", "### sha256", ""] if notes.strip() else ["### sha256", ""]
+    lines = (
+        [notes.rstrip(), "", "### sha256", ""] if notes.strip() else ["### sha256", ""]
+    )
     lines += [f"{asset_digest(asset)}  {asset.name}" for asset in assets]
     return "\n".join(lines) + "\n"
 
