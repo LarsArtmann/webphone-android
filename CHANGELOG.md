@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   ABI verdict means the checker works rather than that it merely ran.
 - A published release now states each APK's sha256 in its body, so a
   download can be verified even over the forge's unverified TLS session.
+- The evidence lint is pinned: `scripts/test-evidence-lint.py` drives the
+  real lint over throwaway trees, so a green citation verdict means the
+  checks ran rather than that the walk found nothing to check.
 
 ### Fixed
 

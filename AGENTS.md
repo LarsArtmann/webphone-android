@@ -578,7 +578,10 @@ tracked in TODO_LIST.
 - **`scripts/evidence-lint.py` (gate step 9)**: every report time,
   `docs/status/…` path and plan id a TODO_LIST row cites must exist
   (status AND planning trees, live or archived). Fix the cite, never
-  widen the lint.
+  widen the lint. Its own pin is `scripts/test-evidence-lint.py` (fixture
+  trees in a tmpdir, meta-proven 2026-12-01: each check reds when broken):
+  a green citation verdict must mean the lint checked something, not that
+  it walked an empty tree.
 - **`.docs-gates.json` pins `audit_corpus: "unarchived"` (2026-12-01)**:
   the freshness `--audit-all` replay judges LIVE reports only, because
   the archived tree is closed history by the docs-health rule (every item

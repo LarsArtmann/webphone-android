@@ -163,7 +163,7 @@ after the fix below — `mypy` 0. The perf advisory flags several steps
 slower than baseline (docs-gates +130%, lychee +69%), which is the
 strict-audit replay plus a cold cache, not a code change.
 
-### 11. The gate
+### 12. The gate
 
 - `nix develop -c bash scripts/verify-gate.sh` → **GATE GREEN**
   (`last gate: GREEN at 8d5f514 on 2026-12-01 16:18 CET (5 uncommitted
@@ -176,7 +176,7 @@ strict-audit replay plus a cold cache, not a code change.
   debug APK → green for all four ABIs.
 - `python3 scripts/evidence-lint.py` → 72 rows, 0 broken.
 
-### 12. Cadence: one report fully annotated and archived
+### 13. Cadence: one report fully annotated and archived
 
 Writing this report pushed `docs/status/` to 16 live files, and the
 cadence gate (threshold 15) went red — correctly. The archive ritual
@@ -303,12 +303,12 @@ Items already tracked in the living docs carry their pointer; the rest are
 new here.
 
 1. Push `main` to both remotes, then `scripts/mirror-lag.sh` — **→ TODO_LIST "Push `main` to both remotes"**
-2. Add `python3 scripts/abi-check.py --self-test` to `.github/workflows/ci.yml` beside the APK check (one line; inert until billing).
-3. Give `scripts/evidence-lint.py` a test the way `scripts/test-forgejo-release.py` tests the forge client.
+~~2. Add `python3 scripts/abi-check.py --self-test` to `.github/workflows/ci.yml` beside the APK check (one line; inert until billing).~~ done — see the follow-up pass below
+~~3. Give `scripts/evidence-lint.py` a test the way `scripts/test-forgejo-release.py` tests the forge client.~~ done — see the follow-up pass below
 4. File the four annotate-tooling gaps upstream in `~/projects/docs-gates` (whole-item strike, wrapped-item route, blank-line separation, renumbering).
 5. Sweep the nine other live reports for duplicated §f numbering after strikes (cosmetic, one pass, `docs-gates rows` after).
 6. Re-run `emulator-train` once on Gradle 9.9.3 to honour the toolchain rule even for a patch bump — **→ TODO_LIST "Device train for the 2026-11-25 batch"**
-7. Run `buildflow --fix --build-mode=full` on this final tree and read the verdict (the last action of this session) — **→ TODO_LIST "Run the whole gate after the last edit"**
+~~7. Run `buildflow --fix --build-mode=full` on this final tree and read the verdict (the last action of this session) — **→ TODO_LIST "Run the whole gate after the last edit"**~~ done — the follow-up pass re-ran it and the gate after the last edit
 8. Commit + push + tag the `docs-gates` `rerunHint` fix and bump the BuildFlow provider dependency — **→ TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"**
 9. Release 0.2.4 so the first release body with a digest block exists (0.2.3 shipped without one).
 10. Re-read the two rules this session exercised — C/path and P/verdict-inside — and add the "struck item is its own block" rule to the docs-health canon.
