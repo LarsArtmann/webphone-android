@@ -7,6 +7,8 @@ performed. The only working-tree change from this session is this report.
 
 ## Scope line — VERIFIED vs NOT VERIFIED
 
+<!-- check-rows:ledger -->
+
 | VERIFIED this session (command/artifact)                                                                                                                                                                                                    | NOT VERIFIED (why)                                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | UI surface sizes via `wc -l`: WebSurface 715, CallActivity 641, DialpadActivity 514, MainActivity 417, SettingsActivity 141, Design.kt 133, CallEngine 357 (package total 4165)                                                             | Robolectric 4.17 supports `createComposeRule` — asserted from memory, no probe, no doc check                                                     |

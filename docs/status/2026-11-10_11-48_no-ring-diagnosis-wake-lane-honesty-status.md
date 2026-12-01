@@ -94,68 +94,68 @@ session's final chat answer and in AGENTS.md ("The wake lane has a UI verdict
 
 **Ring chain closure (P0):**
 
-1. Owner: set `push.ntfy.url` (+ token?) in the webphone config on the live host.
-2. Owner: set `ringhook.enable` on the consuming stack (FS dialplan arms → POST `/hooks/ring`).
-3. E2E ring proof: real call → phone rings while closed (webphone TODO legs item).
-4. Answer-path race verdict: does the INVITE land after the push bootstrap (device train)?
-5. ntfy read-auth decision: anonymous read allowed, or add an auth header seam to the subscribe?
-6. Verify `<origin>/<topic>/ws` is actually routed by Caddy on the live host (subscribe 200 vs 404).
-7. Device train: pill shows `wake on` after a real registration.
-8. Force-stop / swipe-away test: does START_STICKY resurrect on the user's OEM?
-9. Doze/battery test with the exemption NOT granted (does the socket survive?).
-10. `ring_end` clears the ring + no ghost missed-call when answered on the browser.
-11. Missed-call note when the ring died unanswered HERE (E2E, device).
-12. `ringhook` ring-group path ruling (webphone §g-1, cross-repo).
+~~1. Owner: set `push.ntfy.url` (+ token?) in the webphone config on the live host.~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first"
+~~2. Owner: set `ringhook.enable` on the consuming stack (FS dialplan arms → POST `/hooks/ring`).~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first"
+~~3. E2E ring proof: real call → phone rings while closed (webphone TODO legs item).~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first"
+~~4. Answer-path race verdict: does the INVITE land after the push bootstrap (device train)?~~ → routed to TODO_LIST High Impact "Verify the answer-path race (push → FSI vs INVITE)"
+~~5. ntfy read-auth decision: anonymous read allowed, or add an auth header seam to the subscribe?~~ → routed to TODO_LIST Low Impact "ntfy subscribe read-auth decision (owner): the topic websocket currently sends NO auth header — anonymous read is the working default; decide whether the topic needs an auth-header seam before the stack is called ring-proof"
+~~6. Verify `<origin>/<topic>/ws` is actually routed by Caddy on the live host (subscribe 200 vs 404).~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first" — the subscribe-200-vs-404 verdict falls out of that proof's `ring-diagnose.sh` run
+~~7. Device train: pill shows `wake on` after a real registration.~~ → routed to TODO_LIST High Impact "First device train: exercise the app end-to-end against the live stack (answer-path race, two-way audio incl. AEC/NS on hardware, FreeSWITCH CANCEL-vs-BYE confirmation, field contracts, ring-while-closed E2E)"
+~~8. Force-stop / swipe-away test: does START_STICKY resurrect on the user's OEM?~~ → routed to TODO_LIST High Impact "First device train: exercise the app end-to-end against the live stack (answer-path race, two-way audio incl. AEC/NS on hardware, FreeSWITCH CANCEL-vs-BYE confirmation, field contracts, ring-while-closed E2E)"
+~~9. Doze/battery test with the exemption NOT granted (does the socket survive?).~~ → routed to TODO_LIST High Impact "First device train: exercise the app end-to-end against the live stack (answer-path race, two-way audio incl. AEC/NS on hardware, FreeSWITCH CANCEL-vs-BYE confirmation, field contracts, ring-while-closed E2E)"
+~~10. `ring_end` clears the ring + no ghost missed-call when answered on the browser.~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first" — the stand-down path is code-complete (`RingEvent.kt:51`), the E2E leg is what remains
+~~11. Missed-call note when the ring died unanswered HERE (E2E, device).~~ → routed to TODO_LIST Ready "Device train for the 2026-11-25 batch (API 31-33 ring path, outbound direction, speaker route release, the missed-call note): every fix is Robolectric-proven only" — the note is code-complete (`RingEvent.kt:175-203`), the device leg is what remains
+~~12. `ringhook` ring-group path ruling (webphone §g-1, cross-repo).~~ **NOT-DO (for this repo) — cross-repo owner ruling with zero app-side work; it is covered verbatim in the webphone repo's TODO_LIST ("ring-group path ruling (§g-1)" inside the 2026-11-08 legs entry, `RINGS-REMAIN: the ring-group boundary ruling`).**
 
 **Wake-lane UX (P1):**
-13. UNKNOWN masking fix: STARTING state from the service until the first open/fail.
-14. Tap-the-pill → wake detail sheet (reason + last probe time + retry button).
-15. Promote the 1004 notice to a visible priority (or re-post on unlock).
-16. Grace period / "retrying" flavor for transient DISCONNECTED.
-17. Watcher latency: first probe right after wiring (today the first tick is +10 min).
-18. `wake off` + register-404 → pill should SAY "push disabled by server" (differentiate 404 from 422/csrf).
-19. Session-expired notice should deep-link into the shell login (tap → MainActivity).
-20. Localize the new strings if/when the app grows locales (single-locale today — fine).
+~~13. UNKNOWN masking fix: STARTING state from the service until the first open/fail.~~ done at `5e85bdf` — `WakeLane.kt:28` adds the STARTING ledger state and the pill shows `wake starting` from the first wiring (`MainActivity.kt:85`)
+~~14. Tap-the-pill → wake detail sheet (reason + last probe time + retry button).~~ done at `b0aacf4` "feat(shell): wake-off detail sheet - tap the pill for why, when, retry" (strings `wake_detail_*` + `wake_retry_action`, `strings.xml:65-70`; pinned by `MainActivityWakeDetailTest`)
+~~15. Promote the 1004 notice to a visible priority (or re-post on unlock).~~ done at `1730253` — the 1004 notice posts on the VISIBLE account channel with a tap-through PendingIntent into MainActivity (`CallLayer.kt:210-235`, `App.CHANNEL_ACCOUNT`), no longer the min-priority push channel
+~~16. Grace period / "retrying" flavor for transient DISCONNECTED.~~ done at `5e85bdf` + `59f77f9` — the DISCONNECTED flicker grace (`NtfySubscriptionService.kt:43-56`, `:218-219`), pinned by "a transport flap that heals inside the grace window never surfaces as wake off" (`NtfySubscriptionServiceTest.kt:124`)
+~~17. Watcher latency: first probe right after wiring (today the first tick is +10 min).~~ done at `1730253` — the probe leads the loop, the first verdict lands at wire time (`CallLayer.kt:166,196-206`), no +10-min first tick
+~~18. `wake off` + register-404 → pill should SAY "push disabled by server" (differentiate 404 from 422/csrf).~~ done at `5e85bdf` + `1730253` — `SessionApi.kt:180` maps 404 → `SEAM_OFF` and the pill renders `wake_reason_refused_seam_off` ("the server has no push service at this address"), distinct from 422-invalid (`strings.xml:57-58`, `MainActivity.kt:91-96`)
+~~19. Session-expired notice should deep-link into the shell login (tap → MainActivity).~~ done at `1730253` — the session-expired notice's contentIntent opens MainActivity (`CallLayer.kt:217-231`)
+~~20. Localize the new strings if/when the app grows locales (single-locale today — fine).~~ **NOT-DO — single-locale app by design (no `values-<lang>` dirs exist); parked in ROADMAP theme 6 ("Localization of the wake/session strings", trigger: a second locale wanting the shell).**
 
 **Robustness (P1):**
-21. Re-subscribe on origin change: Settings teardown stops the lane — verify the next resume re-arms with the NEW origin (test exists for prefs; live socket path unproven).
-22. ntfy reconnect cap: after N failed hours, post a "lane down" notice instead of looping forever.
-23. FCM lane activation checklist (google-services.json drop-in) remains owner-gated — keep dormant.
-24. `DeviceIdentity` reinstall: new device_id + topic — confirm the old row gets pruned (ErrUnregistered only on ntfy-404 servers; likely lingers — harmless? decide).
+~~21. Re-subscribe on origin change: Settings teardown stops the lane — verify the next resume re-arms with the NEW origin (test exists for prefs; live socket path unproven).~~ done — verified in-repo: `SettingsActivity.kt:28-29` (save tears the old origin's session + registration down; the next shell resume re-wires against the new origin), pinned by `SettingsActivityTest.kt:25` and `NtfySubscriptionServiceTest.kt:268` ("a start persists its topic and a restart aims at the NEW one"); the live-socket leg rides the First device train TODO row
+~~22. ntfy reconnect cap: after N failed hours, post a "lane down" notice instead of looping forever.~~ → routed to TODO_LIST Medium Impact "ntfy reconnect cap: after N failed hours post a 'lane down' notice on the account channel instead of retrying forever — the backoff caps at 60 s and loops indefinitely (`scheduleReconnect` has no give-up path), so a dead lane stays silent" (new row appended today)
+~~23. FCM lane activation checklist (google-services.json drop-in) remains owner-gated — keep dormant.~~ **NOT-DO (as a TODO) — dormant by owner decision; the checklist is a prepared path, not open work: `docs/FCM_ACTIVATION.md` ("Nothing here is a TODO — it is the prepared path"); activation stays owner-gated on the `google-services.json` drop-in.**
+~~24. `DeviceIdentity` reinstall: new device_id + topic — confirm the old row gets pruned (ErrUnregistered only on ntfy-404 servers; likely lingers — harmless? decide).~~ done — decided HARMLESS with evidence: the server prunes dead rows on ErrUnregistered (webphone `internal/push/push.go:112-114` "the caller should prune the registration", `:131` "prune-on-unregistered", `:149` DeviceRegistry prune seam), and a reinstall's lingering row only surfaces at the store cap, which answers 422 "device list is full — deregister one first" (webphone `internal/server/api/push_api.go:143`) and the pill names that reason (`strings.xml:58` `wake_reason_refused_invalid`)
 ~~25. Watch the 8-devices-per-extension cap (storeAtCapacity) — second install of the app on a tablet could hit it; surface the 409 as REFUSED-with-reason.~~ done — the cap surfaces as WakeLane REFUSED_INVALID (422, not 409): the pill text names the device-list cap (strings.xml + WakeLane.kt; AGENTS push-register-capacity gotcha)
 
 **Diagnostics (P1):**
-26. `scripts/ring-diagnose.sh` (logcat filters + grants + pill state dump).
-27. Log the ntfy HTTP status code in `onFailure` (response?.code) — today only the throwable message.
-28. Structured ring-chain breadcrumbs: one log tag that prints the chain stage on each ring attempt.
+~~26. `scripts/ring-diagnose.sh` (logcat filters + grants + pill state dump).~~ done at `ee9cee1` — `scripts/ring-diagnose.sh` (140 lines): ring-chain logcat filters + service/pill/grant dumps (extended in `8b46cf3`)
+~~27. Log the ntfy HTTP status code in `onFailure` (response?.code) — today only the throwable message.~~ done at `5e85bdf` — `NtfySubscriptionService.kt:161` logs "ntfy subscription failure: … (http <code>)" in `onFailure`
+~~28. Structured ring-chain breadcrumbs: one log tag that prints the chain stage on each ring attempt.~~ **NOT-DO — superseded by `scripts/ring-diagnose.sh`: it greps the per-link tags (SessionApi/NtfySubscription/RingEvent/CallLayer, `scripts/ring-diagnose.sh:96-97`) and names the failing stage in its hints (`:127-129`), so a new unified breadcrumb tag in app code would duplicate the shipped tool.**
 
 **CI/process (P2):**
-29. Owner: fix GitHub Actions billing (every push red since 2026-11-08).
-30. Owner: regenerate the sync PAT with `workflow` scope (mirror trap).
-31. Post-billing: confirm CI green on `d820810`.
-32. TODO_LIST harvest of this list (docs-health HARVEST, route P0/P1 vs ROADMAP).
-33. Keep `docs/status/` harvest discipline: annotate THIS report when the E2E proof lands.
+~~29. Owner: fix GitHub Actions billing (every push red since 2026-11-08).~~ → routed to TODO_LIST High Impact "Owner: fix GitHub Actions billing (failed payment / spending limit) — the push trigger WORKS (runs fire), but jobs refuse to start: "recent account payments have failed or your spending limit needs to be increased". RUNBOOK: github.com → Settings → Billing and plans → "Payment information" (fix the failed card) AND "Spending limits" (raise/clear) → push anything or `workflow_dispatch` CI once → watch the run START. Green-light substitute used meanwhile: PR #7 merged on a full local green `scripts/verify-gate.sh`; red CI is BILLING, not code, until this closes"
+~~30. Owner: regenerate the sync PAT with `workflow` scope (mirror trap).~~ → routed to TODO_LIST High Impact "Owner: regenerate the sync PAT with `repo`+`workflow` scope (sops secret). RUNBOOK: Forgejo → Settings → Applications → regenerate with `repository` rw + `workflow` scopes → sops-update `github_token` in SystemNix → `nix run .#deploy`. OBSERVED 2026-11-11: the mirror IS propagating plain commits (an origin push landed on github with no hand push) — only workflow-file changes stay rejected"
+~~31. Post-billing: confirm CI green on `d820810`.~~ → routed to TODO_LIST Medium Impact "First CI evidence: after the billing fix (M003), force one `workflow_dispatch` run and archive its log — every CI claim in AGENTS/FEATURES is execution-unproven today" (a `d820810` confirmation is subsumed: any first green run closes both)
+~~32. TODO_LIST harvest of this list (docs-health HARVEST, route P0/P1 vs ROADMAP).~~ done (docs-health pass 2026-12-01) — this status-items pass IS the harvest: every §f item now carries an inline verdict; shipped items resolved with hash/file evidence, open items routed into TODO_LIST.md (one new Medium Impact row: the ntfy reconnect cap)
+~~33. Keep `docs/status/` harvest discipline: annotate THIS report when the E2E proof lands.~~ done (docs-health pass 2026-12-01) — this report is now fully annotated inline; the re-annotation pass at E2E-proof time stays inside the E2E ring proof TODO row ("then annotate the three 2026-11-10 status reports")
 
 **Docs (P2):**
-34. README honesty markers: flip "Ring-while-closed E2E: untested" once the proof lands (NOT before).
-35. AGENTS.md: record the ntfy auth answer once given (subscribe header or anonymous).
-36. FEATURES: bump the "Push device registration" row when live-registered once.
+~~34. README honesty markers: flip "Ring-while-closed E2E: untested" once the proof lands (NOT before).~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first" — README.md:33 still truthfully says "untested" until then
+~~35. AGENTS.md: record the ntfy auth answer once given (subscribe header or anonymous).~~ → routed to TODO_LIST Low Impact "ntfy subscribe read-auth decision (owner): the topic websocket currently sends NO auth header — anonymous read is the working default; decide whether the topic needs an auth-header seam before the stack is called ring-proof" — AGENTS.md gets the answer recorded the day that decision lands
+~~36. FEATURES: bump the "Push device registration" row when live-registered once.~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first" — FEATURES.md:69 still truthfully says `PARTIALLY_FUNCTIONAL`/untested against live stack
 
 **Nice-to-have (P3, ROADMAP fuel):**
-37. Pill tap-through to Dialpad when wake is on (fewer taps to dial).
-38. CallStyle shade ring on the API 31-33 direct-dial path remains platform-train territory (keep the plain fallback).
-39. Battery-exemption ask: verify it still fires post-registration on the user's OEM.
-40. Consider a periodic keep-alive alarm as a belt-and-braces lane restart (weigh battery cost first).
-41. Instrument a ring-arrival counter (private log only; no telemetry by decision).
-42. Verify `probeSession` behavior against a proxy 502 (UNREACHABLE path) on the emulator train.
-43. Fold `linePillText`'s wake suffix into the TalkBack announcement order test (a11y pass).
-44. Sweep `docs/status/` old reports for stale ring-lane claims (docs-health ANNOTATE).
-45. `AGENTS.md` is growing a ring-lane cluster — consider a dedicated section at the next docs pass.
-46. Unit-test `CallLayer.shutdown` → UNKNOWN ledger transition (implicit today, un-pinned).
-47. Pin the `!stopped` DISCONNECTED guard (stop-leak pin's sibling).
-48. Rename `NtfySubscriptionServiceTest` stop-leak test names to match the new seam vocabulary (cosmetic).
-49. Consider `WakeLane` history ring-buffer for the detail sheet (last 5 transitions).
-50. Owner question follow-through: whichever of the 3 answers below arrives first, encode it in AGENTS.md the same day.
+~~37. Pill tap-through to Dialpad when wake is on (fewer taps to dial).~~ **NOT-DO (for now) — parked in ROADMAP theme 6 ("Pill tap-through to the dialer when wake is on", trigger: first UX pass on the pill; needs the detail sheet — shipped `b0aacf4` — first).**
+~~38. CallStyle shade ring on the API 31-33 direct-dial path remains platform-train territory (keep the plain fallback).~~ → routed to TODO_LIST Medium Impact "CallStyle device verification (post-time style + fallback)"
+~~39. Battery-exemption ask: verify it still fires post-registration on the user's OEM.~~ → routed to TODO_LIST Medium Impact "TalkBack device walkthrough + battery-prompt allow/deny verify"
+~~40. Consider a periodic keep-alive alarm as a belt-and-braces lane restart (weigh battery cost first).~~ **NOT-DO (for now) — parked in ROADMAP theme 6 ("Keep-alive alarm as a belt-and-braces lane restart", battery-cost decision, trigger: rings go missing in Doze despite the lane).**
+~~41. Instrument a ring-arrival counter (private log only; no telemetry by decision).~~ **NOT-DO (for now) — parked in ROADMAP theme 6 ("Ring-arrival counter, private log only", no telemetry by decision, trigger: a field "how often does this even fire" question).**
+~~42. Verify `probeSession` behavior against a proxy 502 (UNREACHABLE path) on the emulator train.~~ done — verified: `SessionApiProbeTest.kt:37` pins `probeFromCode(502) → UNREACHABLE` (landed in `d820810`), and every non-definitive status rides the same keep-watching path (`SessionApi.kt:224-238`), so a proxy 502 cannot tear the lane down
+~~43. Fold `linePillText`'s wake suffix into the TalkBack announcement order test (a11y pass).~~ done at `708b0d8` — `MainActivityLaunchTest.kt:86-98` pins `linePillText`'s wake suffix for every state and asserts each refusal carries its reason for TalkBack
+~~44. Sweep `docs/status/` old reports for stale ring-lane claims (docs-health ANNOTATE).~~ → routed to TODO_LIST High Impact "E2E ring proof + post-proof docs sweep: browser call → phone rings while closed → `scripts/ring-diagnose.sh` for the on-record verdict → then annotate the three 2026-11-10 status reports, flip the README honesty markers, reap resolved rows. Needs the stack switches (`push.ntfy.url`, `ringhook.enable`) + phone sign-in first" — its "annotate the three 2026-11-10 status reports" leg is exactly this sweep
+~~45. `AGENTS.md` is growing a ring-lane cluster — consider a dedicated section at the next docs pass.~~ **Won't implement — the ring-lane knowledge is settled where it is: AGENTS.md Gotchas (:346 "The wake lane has a UI verdict + a flap-safe probe", :917 the Retry-is-a-REWIRE gotcha) and Conventions (:635 notification ids); a dedicated section would grow AGENTS against the standing M082 slim-down row (TODO_LIST Low Impact).**
+~~46. Unit-test `CallLayer.shutdown` → UNKNOWN ledger transition (implicit today, un-pinned).~~ done at `b0aacf4` — `MainActivityWakeDetailTest.kt:150` pins "rewire → shutdown → UNKNOWN" (also `:256` for the line-switch path)
+~~47. Pin the `!stopped` DISCONNECTED guard (stop-leak pin's sibling).~~ done at `708b0d8` — `NtfySubscriptionServiceTest.kt:194` "the stop guard holds - a failure after ACTION_STOP never reports disconnected" (plus `:220` the stopped-ledger ghost-verdict pin)
+~~48. Rename `NtfySubscriptionServiceTest` stop-leak test names to match the new seam vocabulary (cosmetic).~~ done at `589f886` — the tests carry the seam vocabulary ("the websocket endpoint is server slash topic slash ws" `NtfySubscriptionServiceTest.kt:53`, "a start persists its topic and a restart aims at the NEW one" `:268`)
+~~49. Consider `WakeLane` history ring-buffer for the detail sheet (last 5 transitions).~~ **NOT-DO (for now) — parked in ROADMAP theme 6 ("WakeLane history ring-buffer, last 5 transitions feeding the wake-off detail sheet", trigger: a diagnosed flap the pill alone could not explain).**
+~~50. Owner question follow-through: whichever of the 3 answers below arrives first, encode it in AGENTS.md the same day.~~ done — verified: the three §g answers arrived and are encoded in AGENTS.md — the phone/OEM + DNS reality ("The phone's WiFi DNS reality (found 2026-11-11): the Edge 60's…", `AGENTS.md:926`), the install/update channel (Obtainium release lane, `AGENTS.md:28,156`), and the install facts in TODO_LIST ("First-run UI walk ON THE PHONE (install DONE 2026-11-11: 0.2.1/vc201 adb-installed…)")
 
 ## g) Questions I cannot figure out myself
 
