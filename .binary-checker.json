@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "reason": "tracked on purpose since 2026-11-25: the global *.jar ignore had left it out of the repo, so a fresh clone could not run ./gradlew. See AGENTS.md 'gradle/wrapper/gradle-wrapper.jar is tracked'.",
+      "rules": ["BC001"]
+    }
+  ]
+}
