@@ -89,17 +89,17 @@
 **P3 — code and tooling**
 
 11. Release-lane hardening (TODO row): mock-forge publish test, CI `bash -n` + `py_compile` + version↔tag pairing, `--post-publish`, `--prerelease`, `--doctor` versionCode check, key-rotation doc, signer check, shellcheck in the gate, Obtainium version note.
-12. Adopt the process rules into AGENTS.md (TODO row; eight rules from the 10-28/29 reports).
-13. Durable gate evidence marker (`last gate: GREEN at <sha>`).
-14. M024 shared test OkHttp dispatcher.
-15. TODO↔plan cross-check lint script.
-16. Bump AGP 9.5.2 → 9.5.3 (the lag report names it; a patch, run the gate).
-17. API-floor pins at SDK 31 for `TelecomOutgoingAttributesTest`, `CallActivityTest`, `CallServiceTest`, `SettingsActivityTest`.
-18. Make `scripts/meta-prove.sh` immune to the daemon sweep (§e 6).
-19. dependency-analysis retry when it loads under AGP 9.5.
-20. Move the gate's dprint to 0.65.0 the day nixpkgs carries it (with CI).
-21. AGENTS slim-down (M082), if the owner answers question 2.
-22. Cross-repo SystemNix follow-ups for the phone DNS (TODO Medium row; draft in `docs/drafts/` first).
+    ~~12. Adopt the process rules into AGENTS.md (TODO row; eight rules from the 10-28/29 reports).~~ done — AGENTS.md carries the five-rule 'Process rules (harvested from the 10-28/29 reports, 2026-11-27)' gotcha
+    ~~13. Durable gate evidence marker (`last gate: GREEN at <sha>`).~~ done — scripts/verify-gate.sh writes .gate-last-green on every green run; the stamp is read, never a session's memory
+12. M024 shared test OkHttp dispatcher.
+    ~~13. TODO↔plan cross-check lint script.~~ **→ routed to ROADMAP (Engineering practice: TODO↔plan coverage cross-check)**
+13. Bump AGP 9.5.2 → 9.5.3 (the lag report names it; a patch, run the gate).
+14. API-floor pins at SDK 31 for `TelecomOutgoingAttributesTest`, `CallActivityTest`, `CallServiceTest`, `SettingsActivityTest`.
+15. Make `scripts/meta-prove.sh` immune to the daemon sweep (§e 6).
+16. dependency-analysis retry when it loads under AGP 9.5.
+17. Move the gate's dprint to 0.65.0 the day nixpkgs carries it (with CI).
+18. AGENTS slim-down (M082), if the owner answers question 2.
+19. Cross-repo SystemNix follow-ups for the phone DNS (TODO Medium row; draft in `docs/drafts/` first).
 
 ## g) QUESTIONS FOR THE OPERATOR (cannot self-answer)
 

@@ -185,12 +185,12 @@ Docs:
 3. Re-run `emulator-train.sh --release` and `emulator-verify.sh` after the
    timeout changes.
 4. Remove hard-coded test counts from AGENTS.md and FEATURES.md.
-5. Squash decision for the daemon-blob history (owner).
+~~5. Squash decision for the daemon-blob history (owner).~~ **→ routed: AGENTS carries the daemon-blob remedy (amend only after proving the blob holds solely this session's paths); the squash itself stays the owner's call.**
 6. Split AGENTS.md Gotchas into `docs/reference/*.md` (owner nod; M082).
 7. Reword the `.buildflow.yml` "no Python test suite" comment.
 8. Exercise `--post-publish` against the mock forge (a `--fake-publish`
    mode in `release.sh`).
-9. d7 proof on the emulator with a live call.
+~~9. d7 proof on the emulator with a live call.~~ **→ routed to TODO_LIST ("Prove the d7 fix on the emulator")**
 10. Device train for the 2026-11-25 batch.
 11. `ring-diagnose.sh` on the Edge 60.
 12. Phone notification inventory (four lock-screen icons).
@@ -225,8 +225,8 @@ Docs:
 36. Prerelease lane dry run: publish a `0.2.3-rc` as prerelease to prove
     Obtainium ignores it (needs a version scheme decision).
 37. Add `scripts/ci-rehearsal.sh` to AGENTS "Build and verify" block.
-38. Key-rotation doc linked from the release script's `--init-key`
-    output.
+~~38. Key-rotation doc linked from the release script's `--init-key`
+    output.~~ **→ routed to TODO_LIST (Key-rotation runbook)**
 39. A `--check` mode for the pre-push hook that only prints whether the
     marker matches HEAD.
 40. Emulator train on a second ABI (arm64 image) once one is in nixpkgs.

@@ -110,6 +110,15 @@ Raw ideas:
   archive-section count in sync as part of the ritual
 - A `security.txt` once a real contact address exists (SECURITY.md is
   GitHub-advisory-only today)
+- Architecture tests (ArchUnit vs Konsist) to enforce the prose-only
+  conventions mechanically: singleton engines, `CallEngine` as the only
+  call-state writer, `MainActivity` as the only VIEW entry. ArchUnit is
+  mature, Konsist is still pre-1.0 — re-check both before adopting.
+- A TODO↔plan coverage cross-check (diff every plan item against the
+  TODO rows claiming it) so a "nothing dropped" claim is mechanical
+  rather than a hand count. The plans are archived now, which is why
+  this stays an idea: `scripts/evidence-lint.py` already verifies that
+  every row's CITE resolves.
 
 ### 6. Wake-lane hardening (parking set)
 
