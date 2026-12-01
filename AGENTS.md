@@ -604,6 +604,14 @@ tracked in TODO_LIST.
   2026-11-27)**: a green run on an earlier tree proves nothing about the
   final one. Re-run `scripts/verify-gate.sh` WHOLE after the final
   change, read `.gate-last-green`, and only then report.
+- **A report session ENDS by archiving one resolved report (2026-12-01)**:
+  `docs/status/` sits at the cadence ceiling (15 unarchived, threshold 15),
+  so the very next report reds `docs-cadence` the moment it lands. The
+  ritual: pick the report whose subject this session PROVED (usually the
+  previous session's), strike or route every §f item, add a §g if it never
+  had one, then `docs-gates archive . --apply`. Only a STRUCK item closes
+  for the archive gate — a route alone does not. Never raise
+  `max_unarchived`.
 - **`scripts/meta-prove.sh` runs in a throwaway COPY of the tree**
   (`rsync` to a mktemp dir, never the checkout): the auto-commit daemon
   sweeps a deliberately broken line into history within minutes (commit

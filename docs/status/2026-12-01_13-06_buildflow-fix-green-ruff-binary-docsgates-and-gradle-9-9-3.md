@@ -99,7 +99,7 @@ gaps the first pass had only queued.
 ~~4. Drain the 8 items in `2026-11-25_00-42` (lint-zero session) the same way~~. done — all eight carry a verdict or a route, and the row's stale `dependabot/*` premise was refuted (the remote carries only HEAD and main)
 
 ~~1. Add the missing `## f)` section to `2026-11-29_05-55`'s successor family or make the archive tool flag §f-less reports as a ship-time defect.~~ **→ routed: `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md` ask 5** (the 05-55 report shipped with no §f at all; it is archived now, so the fix is the tool, not the file)
-2. Push both remotes (`origin` + `github`), then `scripts/mirror-lag.sh` to prove zero lag.
+~~2. Push both remotes (`origin` + `github`), then `scripts/mirror-lag.sh` to prove zero lag.~~ **→ routed: TODO_LIST "Push `main` to both remotes + `scripts/mirror-lag.sh` after the next hand commit"** — owner policy: nothing pushes without instruction
 ~~7. `nix run nixpkgs#dprint -- fmt` over the five annotated reports, then `docs-gates rows --strict` again (the formatter-order canon)~~. done — every touched report was formatted, then `docs-gates rows` and `docs-annotate` re-ran clean
 ~~3. Run `emulator-train` once on Gradle 9.9.3 to honour the toolchain-jump rule even for a patch bump.~~ **→ routed: TODO_LIST "Device train for the 2026-11-25 batch"** (still an owner decision — a patch bump reads as below the toolchain-jump rule)
 ~~4. Verify the `docs-gates` rerunHint work actually left the building: commit and tag exist (`v0.6.0`), `origin/main` is 5 behind local.~~ **→ routed: TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"** — re-verified 2026-12-01 19:20: the docs-gates release tag exists (`git tag --list 'v0.6*'`), but `main` is **5 commits ahead of `origin/main`** (bfdefba), so the work still has NOT left the building
@@ -111,16 +111,24 @@ gaps the first pass had only queued.
 ~~8. Consider a `docs-gates` skip entry for `docs/status/README.md` if it ever gains items.~~ moot 2026-12-01 — `docs-gates freshness . --dump-items docs/status/README.md` extracts zero items, so there is nothing to skip
 ~~9. Record in AGENTS.md that `.binary-checker.json` exists and why (one gotcha line).~~ done 2026-12-01 — AGENTS.md carries the `.binary-checker.json` gotcha (scoped BC001 ignore for the tracked `gradle-wrapper.jar`)
 ~~10. Audit the four remaining live reports that still fail `rows --strict` on non-§f tables (`2026-11-25_00-42` 3 tables, `2026-11-11_12-57` 4).~~ **→ routed: `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md` ask 6** — re-measured 2026-12-01: 25 CLEAN-row findings in `2026-11-25_00-42`, 48 in `2026-11-11_12-57` (the old "3 tables / 4" note understated the line count)
-11. Re-measure AGENTS.md/README size and decide whether the slimming row should be split.
+~~11. Re-measure AGENTS.md/README size and decide whether the slimming row should be split.~~ done 2026-12-01 — buildflow's preflight measures AGENTS.md at **1033 lines (max 220, excess 813)**, so the slimming row needs no split; it needs doing. **→ routed: TODO_LIST "M082: AGENTS slim-down below 30 KB"**
 ~~19. Re-verify the Gradle 9.9.3 `distributionSha256Sum` against the official `.sha256` (done once; cheap to repeat offline).~~ done — verified once this session: the official .sha256 for 9.9.3 is 4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b and it is what gradle-wrapper.properties pins
-12. Delete the stale `gradle-9.8.2-bin` wrapper distribution from `~/.gradle` (disk hygiene, not a repo change).
+~~12. Delete the stale `gradle-9.8.2-bin` wrapper distribution from `~/.gradle` (disk hygiene, not a repo change).~~ done 2026-12-01 — `trash` removed `gradle-9.8.2-bin` (165 MB) and `gradle-9.9.2-bin` (147 MB); `~/.gradle/wrapper/dists/` now carries only `gradle-9.9.3-bin`
 ~~21. Add `__pycache__/` to `.gitignore` if `scripts/` keeps producing one.~~ done — .gitignore:65 already carries **pycache**/
-13. Re-check the two android-lint findings after the Gradle bump: only `OldTargetApi` should remain, and that one is a documented hold.
+~~13. Re-check the two android-lint findings after the Gradle bump: only `OldTargetApi` should remain, and that one is a documented hold.~~ done 2026-12-01 — gate step 4: `0 errors, 0 warnings, 1 hint`, and the hint IS `OldTargetApi` (`app/build.gradle.kts:91`), the documented hold
 ~~20. Wire the `audit_max` ratchet value into a periodic reminder (the gate already fails when it rises)~~. **Superseded** — there is no pin left to watch: the config now inherits strict
-14. Give the archive ritual a session-trigger rule: archive one resolved report whenever `docs/status/` reaches 15.
+~~14. Give the archive ritual a session-trigger rule: archive one resolved report whenever `docs/status/` reaches 15.~~ done 2026-12-01 — AGENTS.md gotcha "A report session ENDS by archiving one resolved report", and this report is the first one archived under it
 ~~22. Re-read the 2026-11-28 handoff reports and decide whether their §f items are foldable into the existing handoff TODO rows~~. done — all fourteen remaining items were struck with a route (webphone lane, ROADMAP question, or the existing device-proof TODO rows)
 ~~23. Verify `evidence-lint` still resolves the five archived reports' cites (rglob covers `archived/`)~~. done — 72 TODO rows checked, 0 broken cites, with `archived/` in scope
 ~~24. Check `scripts/test-count-check.py` still agrees with 227 `@Test` after today's edits (it only reads test sources)~~. done — gate step 2 passes with the same count
-15. Consider moving the `.docs-gates.json` rationale from AGENTS.md into `docs/` if AGENTS keeps growing.
+~~15. Consider moving the `.docs-gates.json` rationale from AGENTS.md into `docs/` if AGENTS keeps growing.~~ **→ routed: TODO_LIST "M082: AGENTS slim-down below 30 KB"** — the rationale moves when the slim-down happens, not as a one-off
 ~~26. Re-run `python3 scripts/contrast-check.py` (untouched tokens today, but it is one command)~~. done — gate step 7 green (no token changed)
 ~~27. Spot-check three archived reports' §a `h` annotations against `git show` and correct any that cite a commit that does not contain the claim~~. done — `d820810` (WakeLane + the flap-safe probe) and `a02377e` are as claimed here, and `7833160f`/`91ba5c7d` are real webphone commits matching their claim
+
+## g) Questions I cannot answer myself
+
+1. **Push both remotes?** The tree is green and clean, and both remotes
+   are behind local. Nothing pushes without an instruction.
+2. **Does a patch-level wrapper bump need `emulator-train`?** The rule
+   names toolchain _jumps_; this session judged a patch bump below it and
+   routed the train instead of silently skipping it.
