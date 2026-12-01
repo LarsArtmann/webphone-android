@@ -71,7 +71,7 @@ def rows() -> list[tuple[int, str]]:
     for number, line in enumerate(
         TODO.read_text(encoding="utf-8").splitlines(), start=1
     ):
-        if line.startswith("| Task") or line.startswith("| ---"):
+        if line.startswith(("| Task", "| ---")):
             in_table = True
             continue
         if in_table and line.startswith("|"):
@@ -89,9 +89,7 @@ def main() -> int:
     checked = 0
     for number, row in rows():
         cells = row.split("|")[1:-1]
-        task = cells[0].strip() if cells else ""
         evidence = cells[-1].strip() if len(cells) > 1 else ""
-        cited = False
         bare = FULL_TIMESTAMP.sub(" ", evidence)
         for token in TIME_TOKEN.findall(bare):
             if VERSION_LIKE.match(token):
@@ -100,19 +98,16 @@ def main() -> int:
                 problems.append(
                     f"TODO_LIST.md:{number}: cites report '{token}', no such report under docs/status/"
                 )
-            cited = True
         for prefix in STATUS_PATH.findall(evidence):
             if not any(name.startswith(prefix) for name in prefixes):
                 problems.append(
                     f"TODO_LIST.md:{number}: cites docs/status/{prefix}…, no file starts with it"
                 )
-            cited = True
         for plan_id in PLAN_ID.findall(evidence):
             if plan_id not in ids:
                 problems.append(
                     f"TODO_LIST.md:{number}: cites plan id '{plan_id}', absent from docs/planning/"
                 )
-            cited = True
         checked += 1
     print(f"evidence-lint: {checked} TODO rows checked, {len(problems)} broken cite(s)")
     for problem in problems:
