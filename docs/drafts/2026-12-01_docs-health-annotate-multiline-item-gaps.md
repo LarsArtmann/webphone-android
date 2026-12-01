@@ -44,11 +44,26 @@ gates later, in a file nobody edited.
    item's paths.
 4. **Add `renumber`** (survivors after strikes, per §f-style lists), with
    `--dry-run`, since every drain so far needed it by hand.
+5. **Flag a report with no §f section.** `docs/status/archived/
+   2026-11-29_05-55_sign-in-handoff-app-half-green-both-repos-committed-0.2.3-released.md`
+   shipped with no `## f)` at all, so `docs-gates archive` had no items to
+   judge and waved it through. A ship-time defect: every report must carry
+   §a-§g, and the archive (or a `structure` gate) should say so.
+6. **Repair a mixed struck table, or refuse it with a hint.**
+   `docs-gates rows --strict` reports `CLEAN row in a struck table` per
+   line; measured 2026-12-01, `2026-11-25_00-42` answers 25 such lines and
+   `2026-11-11_12-57` answers 48 (the older report's own note said "3
+   tables / 4 tables", which understated the line count by an order of
+   magnitude). There is no `--fix` and the annotate pass does not own table
+   rows it did not strike, so the finding is permanent until someone
+   hand-edits. Locating each CLEAN row's verdict is mechanical; make it one
+   command.
 
 ## Notes
 
 - The corpus rule that a struck item must carry a marker OUTSIDE the
-  strike is respected by all four asks; none of them change the gate's
+  strike is respected by all six asks; none of them change the gate's
   vocabulary.
-- The drafter of this note hand-fixed all four symptoms during the
-  2026-12-01 drain; nothing here is inferred from documentation alone.
+- The drafter of this note hand-fixed the first four symptoms during the
+  2026-12-01 drain; asks 5 and 6 are measured on the live corpus the same
+  day. Nothing here is inferred from documentation alone.

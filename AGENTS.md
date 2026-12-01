@@ -535,6 +535,12 @@ tracked in TODO_LIST.
   could not run `./gradlew`. The repo `.gitignore` negates it; its
   SHA-256 must equal the `distributionSha256Sum`-era wrapper checksum
   of the Gradle version in `gradle-wrapper.properties`.
+- **`.binary-checker.json` exists for exactly one reason (2026-12-01)**:
+  BuildFlow's binary checker flags the TRACKED `gradle-wrapper.jar`
+  (BC001), so the file carries one scoped ignore whose `reason` names the
+  wrapper gotcha above. Do not widen the ignore list and never delete the
+  file to silence the finding — a checker silenced at the config layer is
+  a checker that stops reporting real binaries.
 - **JVM tests never touch the network**: any Robolectric test that
   launches `MainActivity` or `CallService`/`RingEvent` must flip the
   `CallLayer.wiringEnabled = false` (or `deregisterPushDevice`) seam in
