@@ -63,7 +63,8 @@ class Fixture:
 def load_lint() -> Any:
     """Import the lint by path (its filename is not a module name)."""
     spec = importlib.util.spec_from_file_location("evidence_lint_under_test", LINT)
-    assert spec is not None and spec.loader is not None
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load the lint from {LINT}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

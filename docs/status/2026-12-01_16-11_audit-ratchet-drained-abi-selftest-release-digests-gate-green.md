@@ -303,36 +303,32 @@ Items already tracked in the living docs carry their pointer; the rest are
 new here.
 
 1. Push `main` to both remotes, then `scripts/mirror-lag.sh` — **→ TODO_LIST "Push `main` to both remotes"**
-~~2. Add `python3 scripts/abi-check.py --self-test` to `.github/workflows/ci.yml` beside the APK check (one line; inert until billing).~~ done — see the follow-up pass below
-~~3. Give `scripts/evidence-lint.py` a test the way `scripts/test-forgejo-release.py` tests the forge client.~~ done — see the follow-up pass below
-4. File the four annotate-tooling gaps upstream in `~/projects/docs-gates` (whole-item strike, wrapped-item route, blank-line separation, renumbering).
-5. Sweep the nine other live reports for duplicated §f numbering after strikes (cosmetic, one pass, `docs-gates rows` after).
-6. Re-run `emulator-train` once on Gradle 9.9.3 to honour the toolchain rule even for a patch bump — **→ TODO_LIST "Device train for the 2026-11-25 batch"**
-~~7. Run `buildflow --fix --build-mode=full` on this final tree and read the verdict (the last action of this session) — **→ TODO_LIST "Run the whole gate after the last edit"**~~ done — the follow-up pass re-ran it and the gate after the last edit
-8. Commit + push + tag the `docs-gates` `rerunHint` fix and bump the BuildFlow provider dependency — **→ TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"**
-9. Release 0.2.4 so the first release body with a digest block exists (0.2.3 shipped without one).
-10. Re-read the two rules this session exercised — C/path and P/verdict-inside — and add the "struck item is its own block" rule to the docs-health canon.
-11. Dependency CVE pass: a Gradle lockfile plus OSV-Scanner — **→ TODO_LIST "Dependency CVE pass"**
-12. Custom Tab theming for the browser sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"**
-13. Prerelease lane dry run (`-rc` as a prerelease, prove Obtainium ignores it) — **→ TODO_LIST "Prerelease lane dry run"**
-14. Key-rotation runbook linked from `--init-key` — **→ TODO_LIST "Key-rotation runbook"**
-15. Optional SARIF upload as a code-scanning alert — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"**
-16. Architecture tests (ArchUnit vs Konsist) — **→ ROADMAP "Architecture tests"**
-17. TODO↔plan coverage cross-check — **→ ROADMAP "TODO↔plan coverage cross-check"**
-18. Answer the release-gate question (device proof first?) — **→ ROADMAP "Release gate: device proof first?"**
-19. Restore the two `audit_max` behaviours that no longer apply: delete the dead reminder idea, and record that the config now inherits strict.
-20. Verify the strict audit's friction once: write a throwaway report with one unharvested item and confirm the gate reds, then delete it (a negative run for the new regime).
-21. Spot-check the remaining archived reports' hash verdicts (three were checked; thirty-four remain).
-22. Re-run `scripts/contrast-check.py` after any token change (gate step 7 already covers it).
+2. File the four annotate-tooling gaps upstream in `~/projects/docs-gates` (whole-item strike, wrapped-item route, blank-line separation, renumbering).
+3. Sweep the nine other live reports for duplicated §f numbering after strikes (cosmetic, one pass, `docs-gates rows` after).
+4. Re-run `emulator-train` once on Gradle 9.9.3 to honour the toolchain rule even for a patch bump — **→ TODO_LIST "Device train for the 2026-11-25 batch"**
+5. Commit + push + tag the `docs-gates` `rerunHint` fix and bump the BuildFlow provider dependency — **→ TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"**
+6. Release 0.2.4 so the first release body with a digest block exists (0.2.3 shipped without one).
+7. Re-read the two rules this session exercised — C/path and P/verdict-inside — and add the "struck item is its own block" rule to the docs-health canon.
+8. Dependency CVE pass: a Gradle lockfile plus OSV-Scanner — **→ TODO_LIST "Dependency CVE pass"**
+9. Custom Tab theming for the browser sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"**
+10. Prerelease lane dry run (`-rc` as a prerelease, prove Obtainium ignores it) — **→ TODO_LIST "Prerelease lane dry run"**
+11. Key-rotation runbook linked from `--init-key` — **→ TODO_LIST "Key-rotation runbook"**
+12. Optional SARIF upload as a code-scanning alert — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"**
+13. Architecture tests (ArchUnit vs Konsist) — **→ ROADMAP "Architecture tests"**
+14. TODO↔plan coverage cross-check — **→ ROADMAP "TODO↔plan coverage cross-check"**
+15. Answer the release-gate question (device proof first?) — **→ ROADMAP "Release gate: device proof first?"**
+16. Restore the two `audit_max` behaviours that no longer apply: delete the dead reminder idea, and record that the config now inherits strict.
+17. Verify the strict audit's friction once: write a throwaway report with one unharvested item and confirm the gate reds, then delete it (a negative run for the new regime).
+18. Spot-check the remaining archived reports' hash verdicts (three were checked; thirty-four remain).
+19. Re-run `scripts/contrast-check.py` after any token change (gate step 7 already covers it).
 
-~~23. Confirm `TODO_LIST.md` column shapes after the five new rows — **→ `docs-gates rows TODO_LIST.md`**~~ done — `docs-gates rows TODO_LIST.md` reports the file clean with the five new rows in place
-24. Measure `AGENTS.md` size and decide whether the slimming row should be split — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"**
-25. Re-run `scripts/test-count-check.py` after any test-source edit (gate step 2 already does).
-26. Check the release lane's `--post-publish` arm once against the mock forge (report 01-27 §f8).
-27. Confirm the nine-step gate's timings did not regress after the step-9 additions.
-28. Decide whether `abi-check.py --self-test` should also gate `release.sh` (today only the build gate runs it).
-29. Re-read `.gate-last-green` before any green claim — it names HEAD and the dirty count, and this report's own stamp line is the only change after the last Gradle run.
-30. Keep `docs/status/README.md`'s index in sync with this report (the cadence gate owns the count).
+20. Measure `AGENTS.md` size and decide whether the slimming row should be split — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"**
+21. Re-run `scripts/test-count-check.py` after any test-source edit (gate step 2 already does).
+22. Check the release lane's `--post-publish` arm once against the mock forge (report 01-27 §f8).
+23. Confirm the nine-step gate's timings did not regress after the step-9 additions.
+24. Decide whether `abi-check.py --self-test` should also gate `release.sh` (today only the build gate runs it).
+25. Re-read `.gate-last-green` before any green claim — it names HEAD and the dirty count, and this report's own stamp line is the only change after the last Gradle run.
+26. Keep `docs/status/README.md`'s index in sync with this report (the cadence gate owns the count).
 
 ## g) Questions I cannot answer myself
 
@@ -349,3 +345,40 @@ new here.
    patch bump and I judged the train unnecessary; the AGENTS rule names
    toolchain _jumps_. If you want the rule to mean "every wrapper bump",
    I will run it and update the rule to say so.
+
+## Follow-up pass (third session, 2026-12-01 18:00–19:10 CET)
+
+This pass took the three unblocked items of the prior §f list — the CI
+self-test wiring, the evidence-lint pin, and a buildflow verdict on the
+final tree — which are therefore closed and no longer listed there. Nothing
+here is a new claim about a device or the live stack.
+
+### Landed
+
+| What                                                                                                 | Proof                                                                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/test-evidence-lint.py`: 7 fixture cases over throwaway trees, driving the REAL lint by path | `python3 scripts/test-evidence-lint.py` → all green; **meta-proven**: disabling the time check, the archived `rglob`, the path-prefix check or the plan-id check each reds exactly its own case, and removing the timestamp boundaries plus the strip reds the full-timestamp case |
+| Gate step 9 runs the harness beside the lint it pins                                                 | `scripts/verify-gate.sh` — a green citation verdict now means the lint checked something                                                                                                                                                                                           |
+| CI carries both the ABI self-test and the evidence lint + fixtures (inert until billing)             | `.github/workflows/ci.yml` steps "ABI gate self-test" and "Evidence-link lint + fixtures"                                                                                                                                                                                          |
+| Claim drift fixed where the counts moved                                                             | `.buildflow.yml` (seven → eight python scripts, harness list), `AGENTS.md` (evidence-lint gotcha names its pin), `FEATURES.md` (new row; the CI row now lists the evidence step), `CHANGELOG.md`                                                                                   |
+| §11/§12 numbering slip in this report's §a fixed                                                     | `### 12. The gate` / `### 13. Cadence` — no duplicated section numbers                                                                                                                                                                                                             |
+
+### Findings worth keeping
+
+1. **The evidence lint carries two redundant mechanisms.** `FULL_TIMESTAMP`
+   strips a full stamp before the token scan, but `TIME_TOKEN`'s
+   `(?<![\w-])` / `(?![\w-])` boundaries already refuse a token glued to a
+   `_` or `-`; `VERSION_LIKE` guards a `\d+\.\d+` shape the token regex can
+   never produce. Both are behaviour-neutral today, so the lint was left
+   alone and the redundancy is recorded in `FEATURES.md`. Removing them is
+   a one-line cleanup for whoever next touches the file.
+2. **A pin with three independent guards cannot be proven by one
+   mutation.** Breaking only the strip left the fixture green; the proof
+   needed the strip and both boundaries removed together. That is the
+   honest shape of the claim, and the test comment says so.
+
+### Still blocked on the owner
+
+Push (nothing pushes without instruction), the strict-audit tolerance
+question, `emulator-train` on Gradle 9.9.3, and release 0.2.4 — §g stands
+unchanged.
