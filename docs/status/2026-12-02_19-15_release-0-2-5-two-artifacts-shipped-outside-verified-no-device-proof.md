@@ -22,8 +22,10 @@ was attached, so Obtainium has not seen 0.2.5; `scripts/ci-rehearsal.sh` and
 the BuildFlow composite were not run. The release body's sentence about how
 Obtainium picks between two assets is a DESIGN statement, not a tested one.
 
-Repo at report time: `git rev-parse --short HEAD` = `b238923`; `version.txt` =
-0.2.6; working tree clean before this report was written.
+Repo at report time: `git rev-parse --short HEAD` = `b238923` (the shipped
+0.2.5 tree plus its gate stamp); the auto-commit daemon then committed this
+report and its TODO rows as `ef421e2`. `version.txt` = 0.2.6; the tree was
+clean when the report was written.
 
 ## What did I FORGET?
 
@@ -95,6 +97,7 @@ Repo at report time: `git rev-parse --short HEAD` = `b238923`; `version.txt` =
 | Composite gate green on the pre-release tree and the post-docs tree                                                                                          | `eff6b1c`, then `7428dae`; stamp committed at `b238923`                                                                                                                                                                                              |
 | Docs gates green (ten gates)                                                                                                                                 | After the strike + formatting, and again after the archive sweep                                                                                                                                                                                     |
 | Both remotes pushed, mirror proven                                                                                                                           | `4343aec..b238923` on origin and github; `mirror OK: github/main == origin/main (b238923)`                                                                                                                                                           |
+| Cadence ritual done: the previous report archived                                                                                                            | `docs-gates archive . --apply` moved `2026-12-02_15-35` into `docs/status/archived/` with the Live-remainder banner after its 48 live §f items were struck as routed; the live index was regenerated (15 unarchived, threshold 15)                   |
 
 ## b) PARTIALLY DONE
 

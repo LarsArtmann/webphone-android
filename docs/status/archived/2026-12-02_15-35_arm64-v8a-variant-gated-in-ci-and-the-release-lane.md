@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-02 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status — the arm64-v8a variant is gated in CI and wired into the release lane
 
 - Date: 2026-12-02 15:35 CET (Wednesday)
@@ -176,57 +181,103 @@ scripts, `docs-gates run .` (ten gates PASS) and the ABI self-test (9/9).
 
 Each row carries its home; items already in a living doc point at it.
 
-1. Run `scripts/ci-rehearsal.sh` end to end (the arm64 steps have never executed) — **→ TODO_LIST "Gate step 10: run `scripts/ci-rehearsal.sh` after any `ci.yml` edit"**
-2. Give the restricted build its own output path so ``app-release.apk`` never means two artifacts — **→ TODO_LIST "Name the restricted APK distinctly in the build dir"`
-3. Make both assets the release default instead of a flag — **→ TODO_LIST "Make `--arm64` the release default (publish both assets every cut)"**
-4. Document the two artifacts and the Obtainium per-app APK filter in the README — **→ TODO_LIST "README: the arm64 variant and Obtainium's per-app APK filter"
+~~1. Run `scripts/ci-rehearsal.sh` end to end (the arm64 steps have never executed) — **→ TODO_LIST "Gate step 10: run `scripts/ci-rehearsal.sh` after any `ci.yml` edit"**~~ **→ routed to TODO_LIST**
+
+~~2. Give the restricted build its own output path so ``app-release.apk`` never means two artifacts — **→ TODO_LIST "Name the restricted APK distinctly in the build dir"`~~ **→ routed to TODO_LIST**
+
+~~3. Make both assets the release default instead of a flag — **→ TODO_LIST "Make `--arm64` the release default (publish both assets every cut)"**~~ **→ routed to TODO_LIST**
+
+~~4. Document the two artifacts and the Obtainium per-app APK filter in the README — **→ TODO_LIST "README: the arm64 variant and Obtainium's per-app APK filter"~~ **→ routed to TODO_LIST**
 
 ~~6. The post-publish advice text still printed a changelog cut that had already happened — **→ TODO_LIST**~~ **done (docs-health pass 2026-12-02): `release.sh` prints the changelog-cut advice only from the `bump` arm, and after a post-publish bump it names the step that remains (commit the bumped `version.txt`)**
 
-7. Run the buildflow composite on this tree — **→ TODO_LIST "Run `buildflow --fix --build-mode=full` on the 0.2.4 tree"**
-8. First CI evidence once billing is fixed (the arm64 steps are unrehearsed there) — **→ TODO_LIST "First CI evidence: after the billing fix"`
-9. Set and verify Obtainium's per-app APK filter on the phone — **→ TODO_LIST "Connect the phone to Obtainium (repo is PUBLIC since 2026-11-11"`
-10. ``scripts/release-verify.sh``: verify the DOWNLOADED assets (both) with the gate's battery — **→ TODO_LIST "``scripts/release-verify.sh``: script the outside-in release battery (anonymous download, byte-id"`
-11. Pre-commit dprint guard for ``.md`` — **→ TODO_LIST "Pre-commit dprint guard for ``.md``"`
-12. Release epilogue: keep the text honest as the lane grows — **→ TODO_LIST "Release epilogue: drop the \"read-only token for this private repo\" wording"**
-13. Release smoke as a release-lane step (both artifacts, one device) — **→ TODO_LIST "Release smoke as a release-lane step: run ``scripts/emulator-train.sh --release``"`
-14. Train evidence: pid + full logcat — **→ TODO_LIST "Train evidence: assert the app pid after launch and archive the FULL logcat buffer"`
-15. A negative run of the strict audit — **→ TODO_LIST "A negative run of the strict audit"`
-16. Archived manifest gap (9 reports) — **→ TODO_LIST "Archived manifest gap: 9 archived reports are absent"`
-17. Regenerate the live index by script, not by hand — **→ TODO_LIST "Regenerate ``docs/status/README.md``'s live-reports index from the directory"`
-18. Remove the two redundant evidence-lint guards — **→ TODO_LIST "Remove the two redundant guards in ``scripts/evidence-lint.py``"`
-19. Extend ``meta-prove.sh`` to python pins — **→ TODO_LIST "Extend ``scripts/meta-prove.sh`` to non-Gradle pins"`
-20. Push the five ``docs-gates`` commits — **→ TODO_LIST "docs-gates: commit + push + tag the ``rerunHint`` advisory fix"`
-21. Bump the BuildFlow docs-gates provider — **→ TODO_LIST "BuildFlow: bump the docs-gates provider dependency"`
-22. Annotate + archive ``2026-11-11_12-57`` — **→ TODO_LIST "Annotate + archive ``2026-11-11_12-57``"`
-23. Sweep the sibling handoff reports — **→ TODO_LIST "Annotate + archive the sibling session's three live reports"`
-24. Slim ``AGENTS.md`` (this session added to it again) — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"`
-25. Mirror proven automatically (pre-push) — **→ TODO_LIST "Verify the Forgejo→GitHub mirror keeps up"`
-26. Key-rotation runbook — **→ TODO_LIST "Key-rotation runbook"`
-27. Prerelease lane dry run — **→ TODO_LIST "Prerelease lane dry run"`
-28. Custom Tab theming for the sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"`
-29. dprint 0.65.0 with CI in one step — **→ TODO_LIST "Move the gate's dprint to 0.65.0"`
-30. Watch the ktlint plugin for ``setVisible`` — **→ TODO_LIST "Watch the ktlint plugin for the ``setVisible`` fix"`
-31. Flip ``configuration-cache.problems`` to ``fail`` — **→ TODO_LIST "Flip ``org.gradle.configuration-cache.problems`` to ``fail``"`
-32. mockwebserver3 migration — **→ TODO_LIST "mockwebserver3 migration"`
-33. Dependency CVE pass — **→ TODO_LIST "generate a Gradle dependency lockfile and run OSV-Scanner over it"**
-34. Optional Android Lint SARIF upload — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"`
-35. Runtime contract digest handshake — **→ TODO_LIST "Runtime contract digest handshake"`
-36. ``/config.js`` key fixture — **→ TODO_LIST "CONSIDER: ``/config.js`` key fixture"`
-37. Loopback live-check script — **→ TODO_LIST "Loopback live-check script"`
-38. Phone sweep on the next attach — **→ TODO_LIST "Phone sweep once the phone is attached"`
-39. Verify the 14-21 v0.2.2 ritual — **→ TODO_LIST "Verify the 14-21 v0.2.2 release cycle finished"`
-40. Evidence-path prefix sweep — **→ TODO_LIST "Evidence-path prefixing sweep over the archived reports"`
-41. API 37 emulator image — **→ TODO_LIST "API 37 emulator system image for the train"`
-42. targetSdk 37 on a device train — **→ TODO_LIST "targetSdk 36 → 37"`
-43. One-command sign-in diagnosis — **→ TODO_LIST "One-command sign-in diagnosis"`
-44. ntfy reconnect cap — **→ TODO_LIST "ntfy reconnect cap"`
-45. docs-health canon: struck-item-block rule — **→ TODO_LIST "docs-gates upstream: ``status-items`` continuation-fold guard"`
-46. Flag a report with no §f/§g at ship time — **→ TODO_LIST "Flag a report with no §f/§g at ship time"`
-47. Mixed struck tables repair path — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (ask 6)
-48. Release-numbering policy (a tooling-only release spent 204) — **→ TODO_LIST "Owner decision: may a tooling-only release spend a version number"`
-49. Decide whether the variant ever becomes the DEFAULT artifact for arm64 phones — **→ TODO_LIST "Make `--arm64` the release default (publish both assets every cut)"**
-50. Keep both artifacts in the release body's digest block proven from the outside — **→ TODO_LIST "`scripts/release-verify.sh`: script the outside-in release battery (anonymous download, byte-id"**
+~~7. Run the buildflow composite on this tree — **→ TODO_LIST "Run `buildflow --fix --build-mode=full` on the 0.2.4 tree"**~~ **→ routed to TODO_LIST**
+
+~~8. First CI evidence once billing is fixed (the arm64 steps are unrehearsed there) — **→ TODO_LIST "First CI evidence: after the billing fix"`~~ **→ routed to TODO_LIST**
+
+~~9. Set and verify Obtainium's per-app APK filter on the phone — **→ TODO_LIST "Connect the phone to Obtainium (repo is PUBLIC since 2026-11-11"`~~ **→ routed to TODO_LIST**
+
+~~10. ``scripts/release-verify.sh``: verify the DOWNLOADED assets (both) with the gate's battery — **→ TODO_LIST "``scripts/release-verify.sh``: script the outside-in release battery (anonymous download, byte-id"`~~ **→ routed to TODO_LIST**
+
+~~11. Pre-commit dprint guard for ``.md`` — **→ TODO_LIST "Pre-commit dprint guard for ``.md``"`~~ **→ routed to TODO_LIST**
+
+~~12. Release epilogue: keep the text honest as the lane grows — **→ TODO_LIST "Release epilogue: drop the \"read-only token for this private repo\" wording"**~~ **→ routed to TODO_LIST**
+
+~~13. Release smoke as a release-lane step (both artifacts, one device) — **→ TODO_LIST "Release smoke as a release-lane step: run ``scripts/emulator-train.sh --release``"`~~ **→ routed to TODO_LIST**
+
+~~14. Train evidence: pid + full logcat — **→ TODO_LIST "Train evidence: assert the app pid after launch and archive the FULL logcat buffer"`~~ **→ routed to TODO_LIST**
+
+~~15. A negative run of the strict audit — **→ TODO_LIST "A negative run of the strict audit"`~~ **→ routed to TODO_LIST**
+
+~~16. Archived manifest gap (9 reports) — **→ TODO_LIST "Archived manifest gap: 9 archived reports are absent"`~~ **→ routed to TODO_LIST**
+
+~~17. Regenerate the live index by script, not by hand — **→ TODO_LIST "Regenerate ``docs/status/README.md``'s live-reports index from the directory"`~~ **→ routed to TODO_LIST**
+
+~~18. Remove the two redundant evidence-lint guards — **→ TODO_LIST "Remove the two redundant guards in ``scripts/evidence-lint.py``"`~~ **→ routed to TODO_LIST**
+
+~~19. Extend ``meta-prove.sh`` to python pins — **→ TODO_LIST "Extend ``scripts/meta-prove.sh`` to non-Gradle pins"`~~ **→ routed to TODO_LIST**
+
+~~20. Push the five ``docs-gates`` commits — **→ TODO_LIST "docs-gates: commit + push + tag the ``rerunHint`` advisory fix"`~~ **→ routed to TODO_LIST**
+
+~~21. Bump the BuildFlow docs-gates provider — **→ TODO_LIST "BuildFlow: bump the docs-gates provider dependency"`~~ **→ routed to TODO_LIST**
+
+~~22. Annotate + archive ``2026-11-11_12-57`` — **→ TODO_LIST "Annotate + archive ``2026-11-11_12-57``"`~~ **→ routed to TODO_LIST**
+
+~~23. Sweep the sibling handoff reports — **→ TODO_LIST "Annotate + archive the sibling session's three live reports"`~~ **→ routed to TODO_LIST**
+
+~~24. Slim ``AGENTS.md`` (this session added to it again) — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"`~~ **→ routed to TODO_LIST**
+
+~~25. Mirror proven automatically (pre-push) — **→ TODO_LIST "Verify the Forgejo→GitHub mirror keeps up"`~~ **→ routed to TODO_LIST**
+
+~~26. Key-rotation runbook — **→ TODO_LIST "Key-rotation runbook"`~~ **→ routed to TODO_LIST**
+
+~~27. Prerelease lane dry run — **→ TODO_LIST "Prerelease lane dry run"`~~ **→ routed to TODO_LIST**
+
+~~28. Custom Tab theming for the sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"`~~ **→ routed to TODO_LIST**
+
+~~29. dprint 0.65.0 with CI in one step — **→ TODO_LIST "Move the gate's dprint to 0.65.0"`~~ **→ routed to TODO_LIST**
+
+~~30. Watch the ktlint plugin for ``setVisible`` — **→ TODO_LIST "Watch the ktlint plugin for the ``setVisible`` fix"`~~ **→ routed to TODO_LIST**
+
+~~31. Flip ``configuration-cache.problems`` to ``fail`` — **→ TODO_LIST "Flip ``org.gradle.configuration-cache.problems`` to ``fail``"`~~ **→ routed to TODO_LIST**
+
+~~32. mockwebserver3 migration — **→ TODO_LIST "mockwebserver3 migration"`~~ **→ routed to TODO_LIST**
+
+~~33. Dependency CVE pass — **→ TODO_LIST "generate a Gradle dependency lockfile and run OSV-Scanner over it"**~~ **→ routed to TODO_LIST**
+
+~~34. Optional Android Lint SARIF upload — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"`~~ **→ routed to TODO_LIST**
+
+~~35. Runtime contract digest handshake — **→ TODO_LIST "Runtime contract digest handshake"`~~ **→ routed to TODO_LIST**
+
+~~36. ``/config.js`` key fixture — **→ TODO_LIST "CONSIDER: ``/config.js`` key fixture"`~~ **→ routed to TODO_LIST**
+
+~~37. Loopback live-check script — **→ TODO_LIST "Loopback live-check script"`~~ **→ routed to TODO_LIST**
+
+~~38. Phone sweep on the next attach — **→ TODO_LIST "Phone sweep once the phone is attached"`~~ **→ routed to TODO_LIST**
+
+~~39. Verify the 14-21 v0.2.2 ritual — **→ TODO_LIST "Verify the 14-21 v0.2.2 release cycle finished"`~~ **→ routed to TODO_LIST**
+
+~~40. Evidence-path prefix sweep — **→ TODO_LIST "Evidence-path prefixing sweep over the archived reports"`~~ **→ routed to TODO_LIST**
+
+~~41. API 37 emulator image — **→ TODO_LIST "API 37 emulator system image for the train"`~~ **→ routed to TODO_LIST**
+
+~~42. targetSdk 37 on a device train — **→ TODO_LIST "targetSdk 36 → 37"`~~ **→ routed to TODO_LIST**
+
+~~43. One-command sign-in diagnosis — **→ TODO_LIST "One-command sign-in diagnosis"`~~ **→ routed to TODO_LIST**
+
+~~44. ntfy reconnect cap — **→ TODO_LIST "ntfy reconnect cap"`~~ **→ routed to TODO_LIST**
+
+~~45. docs-health canon: struck-item-block rule — **→ TODO_LIST "docs-gates upstream: ``status-items`` continuation-fold guard"`~~ **→ routed to TODO_LIST**
+
+~~46. Flag a report with no §f/§g at ship time — **→ TODO_LIST "Flag a report with no §f/§g at ship time"`~~ **→ routed to TODO_LIST**
+
+~~47. Mixed struck tables repair path — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (ask 6)~~ **→ routed to TODO_LIST**
+
+~~48. Release-numbering policy (a tooling-only release spent 204) — **→ TODO_LIST "Owner decision: may a tooling-only release spend a version number"`~~ **→ routed to TODO_LIST**
+
+~~49. Decide whether the variant ever becomes the DEFAULT artifact for arm64 phones — **→ TODO_LIST "Make `--arm64` the release default (publish both assets every cut)"**~~ **→ routed to TODO_LIST**
+
+~~50. Keep both artifacts in the release body's digest block proven from the outside — **→ TODO_LIST "`scripts/release-verify.sh`: script the outside-in release battery (anonymous download, byte-id"**~~ **→ routed to TODO_LIST**
 
 ~~Exercise the arm64 publish arm on the 0.2.5 cut (universal + arm64 assets, both digests in the body) — **→ TODO_LIST**~~ **verified live 2026-12-02: both assets published, both digests in the body, anonymous downloads byte-identical to the staged files, one signer on both**
 
