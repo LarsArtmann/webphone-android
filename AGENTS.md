@@ -163,6 +163,13 @@ missing ABI and an artifact that quietly stayed universal, so a lost
 APK unless its per-app APK filter names the ABI, which is deliberate —
 no device class is ever left without a build. Measured 2026-12-02:
 13.5 MiB restricted against 45.9 MiB universal (`version.txt` 0.2.5).
+AGP lint ANALYSES THE BUILD SCRIPT: an `abiFilters` assignment in
+`defaultConfig` (even inside a guard that no default build enters) trips
+`ChromeOsAbiSupport`, and demoting it to `informational` would hide a real
+ChromeOS regression among the version-lag hints. The filter is therefore
+suppressed at its site (`//noinspection ChromeOsAbiSupport`) with the reason
+in the comment above it; a new `abiFilters` anywhere else needs the same
+treatment and its own justification.
 
 The two devShells split the SDK deliberately: the BUILD shell carries
 platform 37 + build-tools 36.0.0 (compileSdk 37), while the `.#emulator`

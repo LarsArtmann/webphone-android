@@ -95,7 +95,18 @@ measured sizes; `FEATURES.md` has a new row for the variant and its ABI-row now
 mentions `--expect`; `CHANGELOG.md`'s `[Unreleased]` carries the user-facing
 entry; the decided TODO row ("universal APK vs per-ABI assets") was removed.
 
-### 9. Static proof ran green
+### 9. Lint reads the build script, and the filter tripped it
+
+The first two gate runs failed at `lintDebug`: AGP lint analyses
+`app/build.gradle.kts` itself and raised `ChromeOsAbiSupport` ("Missing
+x86_64 ABI support for ChromeOS") on the new `abiFilters` line, even though
+the guard means no filter exists in a default build. Demoting the check would
+have hidden a real ChromeOS regression behind a "version lag" hint, so it is
+suppressed at the site (`//noinspection ChromeOsAbiSupport`) with the reason
+written beside it: the restricted artifact is for arm64 phones, and the
+universal one a Chromebook installs is built with no filter at all.
+
+### 10. Static proof ran green
 
 `python3 -m py_compile scripts/abi-check.py`, `shellcheck` on both touched
 scripts, `docs-gates run .` (ten gates PASS) and the ABI self-test (9/9).
@@ -143,6 +154,9 @@ scripts, `docs-gates run .` (ten gates PASS) and the ABI self-test (9/9).
    copy when `--arm64` is used, but nothing protects a human reading the path.
 5. **Doc ordering slipped again**: code, then checks, then docs, then the gate
    plan — the same mistake the previous report listed.
+6. **Two gate runs died at lint for a reason I could have foreseen**: an
+   `abiFilters` assignment in the build script is exactly what lint's
+   ChromeOS check watches, and I only learned it from the red.
 
 ## e) WHAT WE SHOULD IMPROVE
 
