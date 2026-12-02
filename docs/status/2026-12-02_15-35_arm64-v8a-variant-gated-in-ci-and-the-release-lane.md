@@ -178,7 +178,7 @@ Each row carries its home; items already in a living doc point at it.
 
 1. Run `scripts/ci-rehearsal.sh` end to end (the arm64 steps have never executed) — **→ TODO_LIST "Gate step 10: run `scripts/ci-rehearsal.sh` after any `ci.yml` edit"**
 2. Give the restricted build its own output path so ``app-release.apk`` never means two artifacts — **→ TODO_LIST "Name the restricted APK distinctly in the build dir"`
-3. Exercise the ``--arm64`` publish arm on the 0.2.5 cut (universal + arm64 assets, both digests in the body) — **→ TODO_LIST "Exercise ``release.sh --arm64`` on the 0.2.5 cut"`
+~~3. Exercise the arm64 publish arm on the 0.2.5 cut (universal + arm64 assets, both digests in the body) — **→ TODO_LIST**~~ **verified live 2026-12-02: both assets published, both digests in the body, anonymous downloads byte-identical to the staged files, one signer on both**
 4. Make both assets the release default instead of a flag — **→ TODO_LIST "Make `--arm64` the release default (publish both assets every cut)"**
 5. Document the two artifacts and the Obtainium per-app APK filter in the README — **→ TODO_LIST "README: the arm64 variant and Obtainium's per-app APK filter"
 
