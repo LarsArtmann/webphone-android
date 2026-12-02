@@ -26,14 +26,17 @@ emulator smoke (install + launch) passed 2026-10-24. Deep links
 awaits credentials (R17). **Update lane (2026-10-28; first releases
 2026-11-11):** release APKs are signed with a dedicated key and
 published to Forgejo releases (`scripts/release.sh`), which Obtainium
-on the phone reads. The publish half is PROVEN: v0.2.1 (13:00) and
-v0.2.2 are live, and v0.2.2 was verified from the OUTSIDE — anonymous
-download byte-identical to the staged artifact, full battery on the
-downloaded bytes (badging 202/0.2.2, 16 KB aligned, ABI gate green,
-release-key signature = the v0.2.1 key). The device half stays
-UNPROVEN: the phone runs a DEBUG-signed 0.2.1, so the first Obtainium
-install needs a ONE-TIME UNINSTALL (release key ≠ debug key — the
-0.2.2 release notes say so); after that, updates land in place. DEVICE DEPLOY
+on the phone reads. The publish half is PROVEN: v0.2.1 through v0.2.4
+(2026-12-02) are live, and v0.2.2/v0.2.4 were verified from the
+OUTSIDE — anonymous download byte-identical to the staged artifact
+(0.2.4: sha256 `7fe530e3…`, badging 204/0.2.4, 16 KB aligned, ABI gate
+green, the same release key). 0.2.4 is the FIRST release whose body
+carries the `### sha256` digest block, and its signed APK booted on the
+API 36 AVD (`emulator-train.sh --release` on Gradle 9.9.3, which also
+exercised the signature-mismatch uninstall path). The Obtainium half
+stays UNPROVEN: the phone took the release-keyed 0.2.1 by adb (so the
+one-time uninstall already happened), but no update has yet arrived as
+an Obtainium prompt. DEVICE DEPLOY
 (2026-11-11): 0.2.1 (vc201) was adb-installed in place over the debug-signed
 0.2.0 and verified (dumpsys + launch + liveness). REPO VISIBILITY (2026-11-11):
 both remotes are PUBLIC now (GitHub via `gh repo edit`; Forgejo via API PATCH
