@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-02 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 <!-- status report: the 2026-12-01 buildflow --fix session — ruff red fixed, binary-check + docs-gates configured to truth, Gradle 9.9.3, five reports archived -->
 
 # 2026-12-01 13:06: buildflow `--fix` green: ruff red fixed, two gate configs made honest, Gradle 9.9.3, five reports archived
