@@ -83,12 +83,12 @@ executable bit set.
 
 **Meta-proven** (throwaway copies, never the checkout):
 
-| Mutation | Reds |
-| --- | --- |
-| `if token not in times:` → `if False:` | the bare-time case |
-| `STATUS.rglob` → `STATUS.glob` | the live+archived case |
-| path-prefix check disabled | the missing-path case |
-| plan-id check disabled | the missing-plan case |
+| Mutation                                   | Reds                       |
+| ------------------------------------------ | -------------------------- |
+| `if token not in times:` → `if False:`     | the bare-time case         |
+| `STATUS.rglob` → `STATUS.glob`             | the live+archived case     |
+| path-prefix check disabled                 | the missing-path case      |
+| plan-id check disabled                     | the missing-plan case      |
 | timestamp boundaries **and** strip removed | the foreign-timestamp case |
 
 The first pass reported **one mutation with no failure** — the foreign-timestamp
@@ -161,19 +161,19 @@ a-§g contract holds; then `docs-gates archive . --apply` moved it under
 
 ### 11. Verification ledger (all measured in this session)
 
-| Command | Verdict |
-| --- | --- |
-| `scripts/verify-gate.sh` on the committed tree | **GATE GREEN at `7a66142`, 0 uncommitted paths**; step 9 shows both the lint and the harness green |
-| test counting (gate step 2) | `227 @Test`, `355 JUnit cases executed` |
-| `buildflow --fix --build-mode=full --budget 15m` | exit **0**, 39/47, "passed with warnings", **6 findings (5 info)**, mypy 0 |
-| `docs-gates run .` | **PASS — 10/10 gates** |
-| `docs-gates freshness . --audit-all` | **FRESH — 0 unharvested** over the live corpus |
-| `docs-gates annotate .` | **CLEAN** — 61 files, 1278 struck items, 0 findings |
-| `docs-gates cadence .` | 14 unarchived after the archive (threshold 15); oldest 21 days (threshold 21) — ARCHIVE-HEALTHY |
-| `python3 scripts/evidence-lint.py` | 73 TODO rows, 0 broken cites |
-| `nix run nixpkgs#dprint -- check` | clean |
-| `python3 scripts/test-forgejo-release.py` | 15 green, 11 API calls |
-| `bash scripts/mirror-lag.sh` | `mirror OK: github/main == origin/main (9e2d388)` |
+| Command                                          | Verdict                                                                                            |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `scripts/verify-gate.sh` on the committed tree   | **GATE GREEN at `7a66142`, 0 uncommitted paths**; step 9 shows both the lint and the harness green |
+| test counting (gate step 2)                      | `227 @Test`, `355 JUnit cases executed`                                                            |
+| `buildflow --fix --build-mode=full --budget 15m` | exit **0**, 39/47, "passed with warnings", **6 findings (5 info)**, mypy 0                         |
+| `docs-gates run .`                               | **PASS — 10/10 gates**                                                                             |
+| `docs-gates freshness . --audit-all`             | **FRESH — 0 unharvested** over the live corpus                                                     |
+| `docs-gates annotate .`                          | **CLEAN** — 61 files, 1278 struck items, 0 findings                                                |
+| `docs-gates cadence .`                           | 14 unarchived after the archive (threshold 15); oldest 21 days (threshold 21) — ARCHIVE-HEALTHY    |
+| `python3 scripts/evidence-lint.py`               | 73 TODO rows, 0 broken cites                                                                       |
+| `nix run nixpkgs#dprint -- check`                | clean                                                                                              |
+| `python3 scripts/test-forgejo-release.py`        | 15 green, 11 API calls                                                                             |
+| `bash scripts/mirror-lag.sh`                     | `mirror OK: github/main == origin/main (9e2d388)`                                                  |
 
 ### 12. The remotes are, in fact, current
 
@@ -185,6 +185,16 @@ therefore either out of date or incomplete (§d9, §g1). The consequence is real
 and useful: the `Push main to both remotes` TODO row is now `done` with the
 proof recorded.
 
+### 13. `docs/status/README.md`'s live index regenerated from the directory
+
+The table claimed three archived files were live (`2026-11-10_13-12`,
+`_15-14`, `_16-43`) and omitted both 2026-12-01 reports. It is now generated
+from `docs/status/*.md` with the filename stamp as the label prefix and the
+report's own H1 as the description: **15 entries, newest first**, no stale row.
+Reading the neighbouring index (`archived/README.md`) surfaced a second gap: its
+manifest lists **31** of the **38** archived reports, and its newest entry is
+older than six of the missing files (§b6).
+
 ## b) PARTIALLY DONE
 
 1. **The CI copy is unproven.** Both new steps exist and parse; `actionlint`
@@ -194,16 +204,21 @@ proof recorded.
 2. **The annotate-tooling gaps are written up, not filed.** The draft is in
    this repo; filing means commits in `~/projects/SKILLS` and
    `~/projects/docs-gates`, which is the owner's call (§g3).
-3. **`docs/status/README.md`'s index.** The live-reports table lists three
-   archived files as live (`2026-11-10_13-12`, `_15-14`, `_16-43`) and omitted
-   both 2026-12-01 reports. It is a curated table, so regenerating it is a
-   deliberate edit, not a side effect of writing this report (§f items).
+3. **`docs/status/README.md`'s index.** Stale as described, and now
+   regenerated in this pass (§a13) — but the generator is a one-off shell
+   snippet, not a gate: nothing stops the table drifting again at the next
+   archive (§f6).
 4. **The two redundant guards in `evidence-lint.py`.** Proven unreachable
    (`TIME_TOKEN` can only produce a `\d\d-\d\d` token, and `VERSION_LIKE`
    requires a dot; the boundary guards already refuse a token glued to `_` or
    `-`), documented in `FEATURES.md`, deliberately left alone so this pass
    changed no gate behaviour.
-5. **The evidence-lint harness pins six of seven cases by mutation.** The
+5. **The archived manifest is 9 reports short.** `docs/status/archived/README.md`
+   carries 31 rows against 38 files; the missing ones include both 2026-12-01
+   archives. Its header scopes it to "the 2026-10-28 sweep", so appending a
+   post-sweep table is the honest repair, and that is queued (§f41) rather than
+   half-done here.
+6. **The evidence-lint harness pins six of seven cases by mutation.** The
    dotted-version case is a structural fact (the token regex needs a dash) and
    the prose case only reds under a "collect every line" mutation; both are
    honest documentation pins, not mutation-provable ones.
@@ -246,7 +261,7 @@ proof recorded.
    foreign-timestamp case was meta-proven when the mutation I ran had produced
    no failure; the honest wording only landed after I found the three-guard
    structure.
-5. **Two edit scripts aborted mid-flight.** Both were `AssertionError`s on a
+5. **Two edit scripts aborted mid-flight.** Both raised `AssertionError` on a
    padded table row where my remembered text had single spaces and `dprint` had
    aligned columns — the assertions did their job, but I burned two round trips
    guessing instead of re-reading.
@@ -260,7 +275,14 @@ proof recorded.
    and 4 tables", taken from an older report's note. The measured answer is 25
    and 48 — an order of magnitude understated. Corrected in the draft with the
    measurement date.
-9. **Described the push as blocked while it had already happened.** Both
+9. **Five §f routes pointed at TODO rows that do not exist.** I wrote
+   `**→ TODO_LIST "Gate step 10: run scripts/ci-rehearsal.sh…"**` and four more
+   like it, then never created those rows. `docs-gates freshness` passed
+   anyway: its harvest matcher is fuzzy (`18. Flag a report…` was flagged only
+   because "ship time" happened to be generic), so a route can look harvested
+   while pointing at nothing. Fixed by creating the five rows (§f1-4, §f41) —
+   and the near-miss is now the strongest argument for a route-target check.
+10. **Described the push as blocked while it had already happened.** Both
    remotes carried `9e2d388` (every local commit) before I checked; I asserted
    "nothing pushes automatically" from AGENTS rather than measuring
    (`git ls-remote`) until late in the pass.
@@ -286,6 +308,13 @@ proof recorded.
    true.
 9. **Give the mixed struck tables a repair path** (draft ask 6) — 73 permanent
    findings is how a gate stops being read.
+10. **Check that a route's target exists.** A `**→ TODO_LIST "X"**` whose row
+    was never written should red the freshness gate, not pass on generic
+    token overlap (§d9). That is a docs-gates ask, not a docs edit.
+11. **Line ranges look like report times.** `evidence-lint` read
+    `scripts/evidence-lint.py:33-36,93` as a citation of report `33-36`. The
+    lint is right to be suspicious and the author is wrong to write ranges that
+    way; the TODO row now spells "lines 33 and 36" instead.
 
 ## f) Next (ranked, up to 50)
 
@@ -296,41 +325,42 @@ Each row carries its home; items already in a living doc point at it.
 3. Delete the two redundant guards in `scripts/evidence-lint.py` — **→ TODO_LIST "Remove the two redundant guards in `scripts/evidence-lint.py`"**
 4. Publish 0.2.4 so the first digest-bearing release body exists — **→ TODO_LIST "Release 0.2.4 (first release body with the digest block)"**
 5. File the six-ask draft into SKILLS/docs-gates — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (owner go required)
-6. Regenerate `docs/status/README.md`'s live table from the directory — **→ TODO_LIST "Regenerate `docs/status/README.md`'s live-reports index from the directory"**
+6. Make the live index regeneration a gate (or a script), not a one-off — **→ TODO_LIST "Regenerate `docs/status/README.md`'s live-reports index from the directory"**
 7. Answer who pushed `9e2d388`, and correct the AGENTS invariant — **→ TODO_LIST "Owner: who pushed `f72e24b` to `origin/main` at 2026-11-25 04:42"**
 8. Push the five unpushed `docs-gates` commits so the `rerunHint` fix ships — **→ TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"**
 9. Bump the BuildFlow docs-gates provider dependency afterwards — **→ TODO_LIST "BuildFlow: bump the docs-gates provider dependency once the rerunHint fix is tagged"**
 10. Archive `2026-11-11_12-57` (48 §f items, 48 CLEAN rows) — **→ TODO_LIST "Annotate + archive `2026-11-11_12-57` (74 bare rows)"**
 11. Sweep the sibling handoff reports (42 + 47 open §f items) — **→ TODO_LIST "Annotate + archive the sibling session's three live reports (M081/g2)"**
-12. `emulator-train` once on Gradle 9.9.3 — **→ TODO_LIST "Device train for the 2026-11-25 batch"`
+12. ``emulator-train`` once on Gradle 9.9.3 — **→ TODO_LIST "Device train for the 2026-11-25 batch"`
 13. First real CI evidence once billing is fixed — **→ TODO_LIST "First CI evidence: after the billing fix (M003)"**
-14. Slim `AGENTS.md` (buildflow measures 1033 lines, max 220) — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"`
+14. Slim ``AGENTS.md`` (buildflow measures 1033 lines, max 220) — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"`
 15. Move the `.docs-gates.json` rationale out of AGENTS with that slim-down — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"**
-16. Add the struck-item-block rule to the docs-health canon (SKILLS) — **→ TODO_LIST "docs-gates upstream: `status-items` continuation-fold guard"`
+16. Add the struck-item-block rule to the docs-health canon (SKILLS) — **→ TODO_LIST "docs-gates upstream: ``status-items`` continuation-fold guard"`
 17. Give the mixed struck tables a repair path — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (ask 6)
-18. Flag a report with no §f/§g at ship time — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (ask 5)
+18. Flag a report with no §f/§g at ship time (two reports shipped that way) — **→ TODO_LIST "Flag a report with no §f/§g at ship time"**
 19. Dependency CVE pass (a lockfile plus OSV-Scanner) — **→ TODO_LIST "Dependency CVE pass"`
-20. `scripts/release-verify.sh`, the outside-in release battery — **→ TODO_LIST "`scripts/release-verify.sh`: script the outside-in release battery"`
+20. ``scripts/release-verify.sh``, the outside-in release battery — **→ TODO_LIST "``scripts/release-verify.sh``: script the outside-in release battery"`
 21. Custom Tab theming for the browser sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"`
-22. Prerelease lane dry run (`-rc` must be ignored by Obtainium) — **→ TODO_LIST "Prerelease lane dry run"`
-23. Key-rotation runbook linked from `--init-key` — **→ TODO_LIST "Key-rotation runbook"`
+22. Prerelease lane dry run (``-rc`` must be ignored by Obtainium) — **→ TODO_LIST "Prerelease lane dry run"`
+23. Key-rotation runbook linked from ``--init-key`` — **→ TODO_LIST "Key-rotation runbook"`
 24. Optional Android Lint SARIF upload — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"`
 25. Move the gate's dprint to 0.65.0 with CI in one step — **→ TODO_LIST "Move the gate's dprint to 0.65.0 together with CI the day nixpkgs carries it"`
 26. API 37 emulator image so the train catches up with compileSdk — **→ TODO_LIST "API 37 emulator system image for the train"`
-27. Watch the ktlint plugin for the `setVisible` fix — **→ TODO_LIST "Watch the ktlint plugin for the `setVisible` fix"`
+27. Watch the ktlint plugin for the ``setVisible`` fix — **→ TODO_LIST "Watch the ktlint plugin for the ``setVisible`` fix"`
 28. ntfy reconnect cap with a "lane down" notice — **→ TODO_LIST "ntfy reconnect cap"`
 29. One-command sign-in diagnosis — **→ TODO_LIST "One-command sign-in diagnosis"`
 30. Keep the mirror proven (it was `9e2d388` == `9e2d388` today) — **→ TODO_LIST "Verify the Forgejo→GitHub mirror keeps up (`scripts/mirror-lag.sh`)"**
 31. Confidence-check the evidence paths in archived verdicts — **→ TODO_LIST "Evidence-path prefixing sweep over the archived reports"`
 32. Runtime contract digest handshake — **→ TODO_LIST "Runtime contract digest handshake"`
-33. `/config.js` key fixture extension — **→ TODO_LIST "CONSIDER: `/config.js` key fixture"`
+33. ``/config.js`` key fixture extension — **→ TODO_LIST "CONSIDER: ``/config.js`` key fixture"`
 34. Loopback live-check script — **→ TODO_LIST "Loopback live-check script"`
 35. targetSdk 36 → 37 on a device train — **→ TODO_LIST "targetSdk 36 → 37 (compileSdk is ALREADY 37 since the 2026-10-28 toolchain jump)"`
-36. Flip `configuration-cache.problems` to `fail` once ktlint cooperates — **→ TODO_LIST "Flip `org.gradle.configuration-cache.problems` to `fail` once the ktlint plugin's config-cache"`
+36. Flip ``configuration-cache.problems`` to ``fail`` once ktlint cooperates — **→ TODO_LIST "Flip ``org.gradle.configuration-cache.problems`` to ``fail`` once the ktlint plugin's config-cache"`
 37. mockwebserver3 migration — **→ TODO_LIST "mockwebserver3 migration"`
 38. Verify the 14-21 v0.2.2 cycle finished its ritual — **→ TODO_LIST "Verify the 14-21 v0.2.2 release cycle finished"`
 39. Phone sweep on the next attach — **→ TODO_LIST "Phone sweep once the phone is attached (2026-11-11 §f5)"`
-40. A negative run of the strict audit (write one unharvested item, watch it red) — **→ TODO_LIST "Verify the strict audit's friction once"**
+40. A negative run of the strict audit: write one unharvested item, watch the gate RED, then delete it — **→ TODO_LIST "A negative run of the strict audit"**
+41. Close the archived manifest gap (9 reports, 31 rows vs 38 files) — **→ TODO_LIST "Archived manifest gap"**
 
 ## g) Questions I cannot answer myself
 
