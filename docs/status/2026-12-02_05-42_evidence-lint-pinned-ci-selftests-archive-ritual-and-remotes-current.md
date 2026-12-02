@@ -170,9 +170,9 @@ a-§g contract holds; then `docs-gates archive . --apply` moved it under
 | `docs-gates freshness . --audit-all`             | **FRESH — 0 unharvested** over the live corpus                                                     |
 | `docs-gates annotate .`                          | **CLEAN** — 61 files, 1278 struck items, 0 findings                                                |
 | `docs-gates cadence .`                           | 14 unarchived after the archive (threshold 15); oldest 21 days (threshold 21) — ARCHIVE-HEALTHY    |
-| `python3 scripts/evidence-lint.py`               | 73 TODO rows, 0 broken cites                                                                       |
+| `python3 scripts/evidence-lint.py`               | 80 TODO rows, 0 broken cites (73 before this pass's 7 new rows)                                    |
 | `nix run nixpkgs#dprint -- check`                | clean                                                                                              |
-| `python3 scripts/test-forgejo-release.py`        | 15 green, 11 API calls                                                                             |
+| `python3 scripts/test-forgejo-release.py`        | 15 `ok` expectations, 11 API calls                                                                 |
 | `bash scripts/mirror-lag.sh`                     | `mirror OK: github/main == origin/main (9e2d388)`                                                  |
 
 ### 12. The remotes are, in fact, current
