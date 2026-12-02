@@ -138,7 +138,12 @@ def self_test() -> int:
 
     arm_only = [f"lib/arm64-v8a/{LOAD_BEARING_LIB}"]
     restricted_cases = [
-        ("restricted: arm64-only satisfies --expect arm64-v8a", arm_only, ["arm64-v8a"], ([], [])),
+        (
+            "restricted: arm64-only satisfies --expect arm64-v8a",
+            arm_only,
+            ["arm64-v8a"],
+            ([], []),
+        ),
         (
             "restricted: a universal APK is NOT arm64-only",
             every_abi,
@@ -165,7 +170,9 @@ def self_test() -> int:
         print(f"ABI gate self-test: {failures} case(s) failed", file=sys.stderr)
         return 1
 
-    print(f"ABI gate self-test: all {len(cases) + len(restricted_cases) + 1} cases green")
+    print(
+        f"ABI gate self-test: all {len(cases) + len(restricted_cases) + 1} cases green"
+    )
     return 0
 
 
@@ -190,7 +197,9 @@ def main() -> int:
         if arg == "--expect":
             if index + 1 >= len(args):
                 return _usage()
-            expected = [abi.strip() for abi in args[index + 1].split(",") if abi.strip()]
+            expected = [
+                abi.strip() for abi in args[index + 1].split(",") if abi.strip()
+            ]
             if not expected or any(abi not in REQUIRED_ABIS for abi in expected):
                 print(
                     f"--expect must name ABIs from {', '.join(REQUIRED_ABIS)}; "
