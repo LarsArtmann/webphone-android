@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-02 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 <!-- status report: third pass of the 2026-12-01 tree — the evidence-lint pin, two CI self-tests, the archive ritual, and 312 MB reclaimed -->
 
 # 2026-12-02 05:42: the evidence lint gets a pin, CI grows both self-tests, and a report session ends by archiving one
@@ -327,44 +332,44 @@ older than six of the missing files (§b6).
 
 Each row carries its home; items already in a living doc point at it.
 
-~~1. Run `scripts/ci-rehearsal.sh` against the current workflow — **→ TODO_LIST "Gate step 10: run `scripts/ci-rehearsal.sh` after any `ci.yml` edit"**~~
-~~2. Extend `scripts/meta-prove.sh` so a python pin can be proven by one command — **→ TODO_LIST "Extend `scripts/meta-prove.sh` to non-Gradle pins"**~~
-~~3. Delete the two redundant guards in `scripts/evidence-lint.py` — **→ TODO_LIST "Remove the two redundant guards in `scripts/evidence-lint.py`"**~~
+~~1. Run ``scripts/ci-rehearsal.sh`` against the current workflow — **→ TODO_LIST "Gate step 10: run ``scripts/ci-rehearsal.sh`` after any ``ci.yml`` edit"**~~
+~~2. Extend ``scripts/meta-prove.sh`` so a python pin can be proven by one command — **→ TODO_LIST "Extend ``scripts/meta-prove.sh`` to non-Gradle pins"**~~
+~~3. Delete the two redundant guards in ``scripts/evidence-lint.py`` — **→ TODO_LIST "Remove the two redundant guards in ``scripts/evidence-lint.py``"**~~
 ~~4. Publish 0.2.4 so the first digest-bearing release body exists — **→ TODO_LIST "Release 0.2.4 (first release body with the digest block)"**~~ done 2026-12-02 — v0.2.4 is published (versionCode 204): the API body carries the digest block, an anonymous download matched the staged bytes (sha256 7fe530e3…), version.txt moved to 0.2.5, and the TODO row was removed.
-~~5. File the six-ask draft into SKILLS/docs-gates — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (owner go required)~~
-~~6. Make the live index regeneration a gate (or a script), not a one-off — **→ TODO_LIST "Regenerate `docs/status/README.md`'s live-reports index from the directory"**~~
-~~7. Answer who pushed `9e2d388`, and correct the AGENTS invariant — **→ TODO_LIST "Owner: who pushed `f72e24b` to `origin/main` at 2026-11-25 04:42"**~~
-~~8. Push the five unpushed `docs-gates` commits so the `rerunHint` fix ships — **→ TODO_LIST "docs-gates: commit + push + tag the `rerunHint` advisory fix"**~~
+~~5. File the six-ask draft into SKILLS/docs-gates — **→ ``docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md``** (owner go required)~~
+~~6. Make the live index regeneration a gate (or a script), not a one-off — **→ TODO_LIST "Regenerate ``docs/status/README.md``'s live-reports index from the directory"**~~
+~~7. Answer who pushed ``9e2d388``, and correct the AGENTS invariant — **→ TODO_LIST "Owner: who pushed ``f72e24b`` to ``origin/main`` at 2026-11-25 04:42"**~~
+~~8. Push the five unpushed ``docs-gates`` commits so the ``rerunHint`` fix ships — **→ TODO_LIST "docs-gates: commit + push + tag the ``rerunHint`` advisory fix"**~~
 ~~9. Bump the BuildFlow docs-gates provider dependency afterwards — **→ TODO_LIST "BuildFlow: bump the docs-gates provider dependency once the rerunHint fix is tagged"**~~
-~~10. Archive `2026-11-11_12-57` (48 §f items, 48 CLEAN rows) — **→ TODO_LIST "Annotate + archive `2026-11-11_12-57` (74 bare rows)"**~~
+~~10. Archive ``2026-11-11_12-57`` (48 §f items, 48 CLEAN rows) — **→ TODO_LIST "Annotate + archive ``2026-11-11_12-57`` (74 bare rows)"**~~
 ~~11. Sweep the sibling handoff reports (42 + 47 open §f items) — **→ TODO_LIST "Annotate + archive the sibling session's three live reports (M081/g2)"**~~
-~~12. ``emulator-train`` once on Gradle 9.9.3 — **→ TODO_LIST "Device train for the 2026-11-25 batch"`~~ done 2026-12-02 — the release smoke booted the signed 0.2.4 APK on the API 36 AVD: install (through the signature-mismatch uninstall path), launch, offline overlay captured, no crash in logcat.
+~~12. ``emulator-train`` once on Gradle 9.9.3 — **→ TODO_LIST "Device train for the 2026-11-25 batch"```~~ done 2026-12-02 — the release smoke booted the signed 0.2.4 APK on the API 36 AVD: install (through the signature-mismatch uninstall path), launch, offline overlay captured, no crash in logcat.
 ~~13. First real CI evidence once billing is fixed — **→ TODO_LIST "First CI evidence: after the billing fix (M003)"**~~
-~~14. Slim ``AGENTS.md`` (buildflow measures 1033 lines, max 220) — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"`~~
-~~15. Move the `.docs-gates.json` rationale out of AGENTS with that slim-down — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"**~~
-~~16. Add the struck-item-block rule to the docs-health canon (SKILLS) — **→ TODO_LIST "docs-gates upstream: ``status-items`` continuation-fold guard"`~~
-~~17. Give the mixed struck tables a repair path — **→ `docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md`** (ask 6)~~
+~~14. Slim ``AGENTS.md`` (buildflow measures 1033 lines, max 220) — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"```~~
+~~15. Move the ``.docs-gates.json`` rationale out of AGENTS with that slim-down — **→ TODO_LIST "M082: AGENTS slim-down below 30 KB"**~~
+~~16. Add the struck-item-block rule to the docs-health canon (SKILLS) — **→ TODO_LIST "docs-gates upstream: ``status-items`` continuation-fold guard"``~~
+~~17. Give the mixed struck tables a repair path — **→ ``docs/drafts/2026-12-01_docs-health-annotate-multiline-item-gaps.md``** (ask 6)~~
 ~~18. Flag a report with no §f/§g at ship time (two reports shipped that way) — **→ TODO_LIST "Flag a report with no §f/§g at ship time"**~~
-~~19. Dependency CVE pass (a lockfile plus OSV-Scanner) — **→ TODO_LIST "Dependency CVE pass"`~~
-~~20. ``scripts/release-verify.sh``, the outside-in release battery — **→ TODO_LIST "``scripts/release-verify.sh``: script the outside-in release battery"`~~
-~~21. Custom Tab theming for the browser sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"`~~
-~~22. Prerelease lane dry run (``-rc`` must be ignored by Obtainium) — **→ TODO_LIST "Prerelease lane dry run"`~~
-~~23. Key-rotation runbook linked from ``--init-key`` — **→ TODO_LIST "Key-rotation runbook"`~~
-~~24. Optional Android Lint SARIF upload — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"`~~
-~~25. Move the gate's dprint to 0.65.0 with CI in one step — **→ TODO_LIST "Move the gate's dprint to 0.65.0 together with CI the day nixpkgs carries it"`~~
-~~26. API 37 emulator image so the train catches up with compileSdk — **→ TODO_LIST "API 37 emulator system image for the train"`~~
-~~27. Watch the ktlint plugin for the ``setVisible`` fix — **→ TODO_LIST "Watch the ktlint plugin for the ``setVisible`` fix"`~~
-~~28. ntfy reconnect cap with a "lane down" notice — **→ TODO_LIST "ntfy reconnect cap"`~~
-~~29. One-command sign-in diagnosis — **→ TODO_LIST "One-command sign-in diagnosis"`~~
-~~30. Keep the mirror proven (it was `9e2d388` == `9e2d388` today) — **→ TODO_LIST "Verify the Forgejo→GitHub mirror keeps up (`scripts/mirror-lag.sh`)"**~~ done 2026-12-02 — mirror-lag.sh reported zero lag at every hand commit (origin and github both at 0151f56 when the report closed).
-~~31. Confidence-check the evidence paths in archived verdicts — **→ TODO_LIST "Evidence-path prefixing sweep over the archived reports"`~~
-~~32. Runtime contract digest handshake — **→ TODO_LIST "Runtime contract digest handshake"`~~
-~~33. ``/config.js`` key fixture extension — **→ TODO_LIST "CONSIDER: ``/config.js`` key fixture"`~~
-~~34. Loopback live-check script — **→ TODO_LIST "Loopback live-check script"`~~
-~~35. targetSdk 36 → 37 on a device train — **→ TODO_LIST "targetSdk 36 → 37 (compileSdk is ALREADY 37 since the 2026-10-28 toolchain jump)"`~~
-~~36. Flip ``configuration-cache.problems`` to ``fail`` once ktlint cooperates — **→ TODO_LIST "Flip ``org.gradle.configuration-cache.problems`` to ``fail`` once the ktlint plugin's config-cache"`~~
-~~37. mockwebserver3 migration — **→ TODO_LIST "mockwebserver3 migration"`~~
-~~38. Verify the 14-21 v0.2.2 cycle finished its ritual — **→ TODO_LIST "Verify the 14-21 v0.2.2 release cycle finished"`~~
+~~19. Dependency CVE pass (a lockfile plus OSV-Scanner) — **→ TODO_LIST "Dependency CVE pass"``~~
+~~20. ``scripts/release-verify.sh``, the outside-in release battery — **→ TODO_LIST "``scripts/release-verify.sh``: script the outside-in release battery"``~~
+~~21. Custom Tab theming for the browser sign-in lane — **→ TODO_LIST "Custom Tab theming for the browser sign-in lane"``~~
+~~22. Prerelease lane dry run (``-rc`` must be ignored by Obtainium) — **→ TODO_LIST "Prerelease lane dry run"```~~
+~~23. Key-rotation runbook linked from ``--init-key`` — **→ TODO_LIST "Key-rotation runbook"```~~
+~~24. Optional Android Lint SARIF upload — **→ TODO_LIST "Optional: upload the Android Lint SARIF report"``~~
+~~25. Move the gate's dprint to 0.65.0 with CI in one step — **→ TODO_LIST "Move the gate's dprint to 0.65.0 together with CI the day nixpkgs carries it"``~~
+~~26. API 37 emulator image so the train catches up with compileSdk — **→ TODO_LIST "API 37 emulator system image for the train"```~~
+~~27. Watch the ktlint plugin for the ``setVisible`` fix — **→ TODO_LIST "Watch the ktlint plugin for the ``setVisible`` fix"```~~
+~~28. ntfy reconnect cap with a "lane down" notice — **→ TODO_LIST "ntfy reconnect cap"``~~
+~~29. One-command sign-in diagnosis — **→ TODO_LIST "One-command sign-in diagnosis"``~~
+~~30. Keep the mirror proven (it was ``9e2d388`` == ``9e2d388`` today) — **→ TODO_LIST "Verify the Forgejo→GitHub mirror keeps up (``scripts/mirror-lag.sh``)"**~~ done 2026-12-02 — mirror-lag.sh reported zero lag at every hand commit (origin and github both at 0151f56 when the report closed).
+~~31. Confidence-check the evidence paths in archived verdicts — **→ TODO_LIST "Evidence-path prefixing sweep over the archived reports"``~~
+~~32. Runtime contract digest handshake — **→ TODO_LIST "Runtime contract digest handshake"``~~
+~~33. ``/config.js`` key fixture extension — **→ TODO_LIST "CONSIDER: ``/config.js`` key fixture"``~~
+~~34. Loopback live-check script — **→ TODO_LIST "Loopback live-check script"``~~
+~~35. targetSdk 36 → 37 on a device train — **→ TODO_LIST "targetSdk 36 → 37 (compileSdk is ALREADY 37 since the 2026-10-28 toolchain jump)"```~~
+~~36. Flip ``configuration-cache.problems`` to ``fail`` once ktlint cooperates — **→ TODO_LIST "Flip ``org.gradle.configuration-cache.problems`` to ``fail`` once the ktlint plugin's config-cache"```~~
+~~37. mockwebserver3 migration — **→ TODO_LIST "mockwebserver3 migration"``~~
+~~38. Verify the 14-21 v0.2.2 cycle finished its ritual — **→ TODO_LIST "Verify the 14-21 v0.2.2 release cycle finished"``~~
 ~~39. Phone sweep on the next attach — **→ TODO_LIST "Phone sweep once the phone is attached (2026-11-11 §f5)"`~~
 ~~40. A negative run of the strict audit: write one unharvested item, watch the gate RED, then delete it — **→ TODO_LIST "A negative run of the strict audit"**~~
 ~~41. Close the archived manifest gap (9 reports, 31 rows vs 38 files) — **→ TODO_LIST "Archived manifest gap"**~~
