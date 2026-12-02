@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-02
+
 ### Added
 
 - A smaller build for arm64 phones. `-Pwebphone.abi=arm64-v8a` restricts
@@ -18,8 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   universal APK. The universal artifact remains what every device class
   installs; the restricted one is about 13.5 MiB against 45.9 MiB, and
   Obtainium only picks it when the per-app APK filter names `arm64-v8a`.
-  The ABI gate learned `--expect`, so a variant that quietly stayed
-  universal fails instead of passing.
+- The ABI gate learned `--expect`, so a variant that quietly stayed
+  universal fails instead of passing, and its self-test now covers both
+  directions (a missing ABI and an unexpected one).
 
 ## [0.2.4] - 2026-12-02
 

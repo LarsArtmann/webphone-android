@@ -190,12 +190,6 @@ bump() {
     esac
     printf '%s.%s.%s\n' "$major" "$minor" "$patch" >version.txt
     note "version.txt -> $major.$minor.$patch"
-    cat <<-EOF
-
-		Next: cut CHANGELOG.md — move the [Unreleased] entries under
-		'## [$major.$minor.$patch] - $(date +%F)', add a fresh '[Unreleased]'
-		heading, commit, push, then run scripts/release.sh.
-	EOF
 }
 
 # --------------------------------------------------------------- preflight
@@ -478,7 +472,15 @@ fi
 
 case "$MODE" in
 init-key) init_key ;;
-bump) bump "$BUMP" ;;
+bump)
+    bump "$BUMP"
+    cat <<-EOF
+
+		Next: cut CHANGELOG.md — move the [Unreleased] entries under
+		'## [$(read_version)] - $(date +%F)', add a fresh '[Unreleased]'
+		heading, commit, push, then run scripts/release.sh.
+	EOF
+    ;;
 doctor)
     preflight
     note "signing key: $(grep '^storeFile=' "$PROPS" | cut -d= -f2-)"
@@ -508,6 +510,9 @@ release)
 		  - reachable only on the home LAN or the NetBird VPN
 		After that, every release here is an update prompt on the phone.
 	EOF
-    if [ "$POST_PUBLISH" = "1" ]; then bump patch; fi
+    if [ "$POST_PUBLISH" = "1" ]; then
+        bump patch
+        note "commit the bumped version.txt; cut '## [$(read_version)]' in CHANGELOG.md only when the next release's content is final"
+    fi
     ;;
 esac
