@@ -282,10 +282,17 @@ older than six of the missing files (§b6).
    because "ship time" happened to be generic), so a route can look harvested
    while pointing at nothing. Fixed by creating the five rows (§f1-4, §f41) —
    and the near-miss is now the strongest argument for a route-target check.
-10. **Described the push as blocked while it had already happened.** Both
-   remotes carried `9e2d388` (every local commit) before I checked; I asserted
-   "nothing pushes automatically" from AGENTS rather than measuring
-   (`git ls-remote`) until late in the pass.
+10. **Adding seven TODO rows resurfaced three historical audit items.** The
+    audit matcher is fail-closed by design: new row text shifts document
+    frequencies, and `2026-11-28_05-07` item 41 plus `2026-11-29_07-06` items 3
+    and 8 came back as unharvested. All three were then struck against real
+    rows (the live Pocket-ID probe, the webphone deploy row, and the README
+    honesty row) — but the gate went red twice for bookkeeping I had done
+    correctly, which is exactly the friction that makes people pin the gate.
+11. **Described the push as blocked while it had already happened.** Both
+    remotes carried `9e2d388` (every local commit) before I checked; I asserted
+    "nothing pushes automatically" from AGENTS rather than measuring
+    (`git ls-remote`) until late in the pass.
 
 ## e) WHAT WE SHOULD IMPROVE
 

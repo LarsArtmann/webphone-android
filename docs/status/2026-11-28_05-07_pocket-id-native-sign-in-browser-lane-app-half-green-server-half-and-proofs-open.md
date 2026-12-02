@@ -290,12 +290,12 @@ All repaired on disk; two of them live on in history:
 38. Ask (or check) whether an auto-push now exists for this repo: `origin/main` moved to `df43767` without a push from this session.
 39. Coordinate build slots with the `crush-daily` sessions (load average 65 during this run).
 40. Keep the WebView detour for stacks whose IdP can authenticate in a WebView; decide whether the shell should SAY so when a Pocket ID-style stack has no handoff (today it silently takes a lane that cannot complete).
-41. Sanity-check the live Pocket ID version against #1845's reporter's 2.18.0 before quoting the verdict in the README.
-42. Accessibility: the failure toast is a `Toast`; consider an `announce`-style live region as the island does.
-43. Re-read `AGENTS.md` "Process rules" (claim-drift grep over `scripts/` and `docs/`, summary-vs-source diff) before closing: both were skipped by this session.
-44. Record the two lesson candidates in `AGENTS.md`: batch-edit partial-failure reports lie; on this repo every on-disk state must compile because the daemon commits within minutes.
-45. After the server half lands: re-vendor wire fixtures and re-run `scripts/sync-wire-fixtures.sh --check`.
-46. Final whole gate on the FINAL tree, then `.gate-last-green`, then report.
+    ~~41. Sanity-check the live Pocket ID version against #1845's reporter's 2.18.0 before quoting the verdict in the README.~~ **→ routed: TODO_LIST "Verify the OIDC auth detour against the live Pocket ID"** — the version check rides that same live probe
+41. Accessibility: the failure toast is a `Toast`; consider an `announce`-style live region as the island does.
+42. Re-read `AGENTS.md` "Process rules" (claim-drift grep over `scripts/` and `docs/`, summary-vs-source diff) before closing: both were skipped by this session.
+43. Record the two lesson candidates in `AGENTS.md`: batch-edit partial-failure reports lie; on this repo every on-disk state must compile because the daemon commits within minutes.
+44. After the server half lands: re-vendor wire fixtures and re-run `scripts/sync-wire-fixtures.sh --check`.
+45. Final whole gate on the FINAL tree, then `.gate-last-green`, then report.
 
 ## g) QUESTIONS I CANNOT ANSWER MYSELF
 
