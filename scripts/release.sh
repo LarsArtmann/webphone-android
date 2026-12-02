@@ -334,12 +334,18 @@ gate() {
     if [ "$ARM64" = "1" ]; then
         # $apk is about to be overwritten by the restricted build, so the
         # universal artifact (the one every device class installs) is kept
-        # first and staged from that copy.
+        # first and staged from that copy. The copy lives OUTSIDE the
+        # Gradle output dir: AGP deletes stale outputs there when the
+        # next variant is packaged, which silently ate the first attempt
+        # (2026-12-02, the 0.2.5 cut).
         note "arm64-v8a variant (opt-in ABI filter)"
-        APK_UNIVERSAL="$apk.universal"
+        APK_UNIVERSAL="work/release/$(read_version)/universal.apk"
+        mkdir -p "$(dirname "$APK_UNIVERSAL")"
         cp "$apk" "$APK_UNIVERSAL"
         ./gradlew --console=plain assembleRelease -Pwebphone.abi=arm64-v8a
         [ -f "$apk" ] || die "the arm64-v8a build produced no APK"
+        [ -f "$APK_UNIVERSAL" ] ||
+            die "the preserved universal APK vanished from $APK_UNIVERSAL — the restricted build must not touch it"
         "$PYTHON" scripts/abi-check.py "$apk" --expect arm64-v8a ||
             die "the arm64-v8a build did not stay restricted to one ABI"
         "$build_tools/zipalign" -c -P 16 4 "$apk" ||
