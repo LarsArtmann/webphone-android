@@ -57,6 +57,27 @@ if (releasePropertiesFile.isFile && !releaseSigningReady) {
     )
 }
 
+// Opt-in ABI restriction (`-Pwebphone.abi=arm64-v8a`), for a smaller
+// artifact than the universal one every release ships. The default is
+// NO filter: the release contract stays one universal APK, and
+// scripts/abi-check.py still demands all four ABIs unless its caller
+// states which ABIs it expects. A typo here would produce an APK with
+// no matching natives (the app then dies at first WebRTC use), so the
+// accepted set is fixed and anything else fails the configuration.
+val requiredAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+val selectedAbis: List<String> =
+    providers
+        .gradleProperty("webphone.abi")
+        .orNull
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?: emptyList()
+check(selectedAbis.all { it in requiredAbis }) {
+    "-Pwebphone.abi must name known ABIs from ${requiredAbis.joinToString()}, " +
+        "found '$selectedAbis'."
+}
+
 // ktlint-gradle 14.x no longer ties the ruleset ENGINE to the plugin
 // version: left alone it runs whatever engine the plugin was released
 // with (1.5.0 for 14.2.0), so three minors of rules landed without ever
@@ -91,6 +112,11 @@ android {
         targetSdk = 36
         versionCode = computedVersionCode
         versionName = versionNameValue
+        if (selectedAbis.isNotEmpty()) {
+            ndk {
+                abiFilters += selectedAbis
+            }
+        }
     }
 
     // Android Lint was never part of any gate until 2026-11-25, and in

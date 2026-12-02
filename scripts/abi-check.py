@@ -25,9 +25,11 @@ Run by verify-gate.sh (debug APK), release.sh (signed APK), and CI
 (both artifacts). Stdlib only — same constraint as contrast-check.py.
 
 Usage: abi-check.py <apk>
+       abi-check.py <apk> --expect arm64-v8a[,x86_64]
+                     (a RESTRICTED artifact: exactly these ABIs, no others)
        abi-check.py --self-test    (prove the gate itself with embedded fixtures)
-Exit: 0 all ABIs present (or self-test green), 1 at least one missing
-      (or a self-test case failed), 2 usage error.
+Exit: 0 the expected ABI set is present (or self-test green), 1 a missing
+      or unexpected ABI (or a self-test case failed), 2 usage error.
 """
 
 import io
@@ -53,6 +55,27 @@ def missing_abis(entries: Iterable[str]) -> list[str]:
     return [
         abi for abi in REQUIRED_ABIS if f"lib/{abi}/{LOAD_BEARING_LIB}" not in present
     ]
+
+
+def restricted_verdict(
+    entries: Iterable[str], expected: Iterable[str]
+) -> tuple[list[str], list[str]]:
+    """The ABIs missing from, and the ABIs beyond, a restricted artifact.
+
+    A build filtered to arm64-v8a must NOT quietly stay universal: the whole
+    point of the small artifact is the size, and a stray abiFilters
+    regression that rebuilt all four would otherwise look like success. The
+    two failures are reported separately, and both are fatal.
+    """
+    present = set(entries)
+    wanted = set(expected)
+    missing = [abi for abi in wanted if f"lib/{abi}/{LOAD_BEARING_LIB}" not in present]
+    unexpected = [
+        abi
+        for abi in REQUIRED_ABIS
+        if abi not in wanted and f"lib/{abi}/{LOAD_BEARING_LIB}" in present
+    ]
+    return missing, unexpected
 
 
 def _embedded_apk(entries: Iterable[str]) -> zipfile.ZipFile:
@@ -113,11 +136,36 @@ def self_test() -> int:
         print(("ok   " if ok else "FAIL ") + "a real zip on disk reads green")
         failures += 0 if ok else 1
 
+    arm_only = [f"lib/arm64-v8a/{LOAD_BEARING_LIB}"]
+    restricted_cases = [
+        ("restricted: arm64-only satisfies --expect arm64-v8a", arm_only, ["arm64-v8a"], ([], [])),
+        (
+            "restricted: a universal APK is NOT arm64-only",
+            every_abi,
+            ["arm64-v8a"],
+            ([], ["armeabi-v7a", "x86", "x86_64"]),
+        ),
+        (
+            "restricted: arm64-only does not satisfy --expect x86_64",
+            arm_only,
+            ["x86_64"],
+            (["x86_64"], []),
+        ),
+    ]
+    for name, entries, expected_abis, want in restricted_cases:
+        with _embedded_apk(entries) as apk:
+            got = restricted_verdict(apk.namelist(), expected_abis)
+        ok = got == want
+        print(("ok   " if ok else "FAIL ") + name)
+        if not ok:
+            print(f"     expected {want}, got {got}", file=sys.stderr)
+            failures += 1
+
     if failures:
         print(f"ABI gate self-test: {failures} case(s) failed", file=sys.stderr)
         return 1
 
-    print(f"ABI gate self-test: all {len(cases) + 1} cases green")
+    print(f"ABI gate self-test: all {len(cases) + len(restricted_cases) + 1} cases green")
     return 0
 
 
