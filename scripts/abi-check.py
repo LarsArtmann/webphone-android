@@ -149,7 +149,7 @@ def self_test() -> int:
             "restricted: arm64-only does not satisfy --expect x86_64",
             arm_only,
             ["x86_64"],
-            (["x86_64"], []),
+            (["x86_64"], ["arm64-v8a"]),
         ),
     ]
     for name, entries, expected_abis, want in restricted_cases:
@@ -169,18 +169,71 @@ def self_test() -> int:
     return 0
 
 
+def _usage() -> int:
+    print(
+        "usage: abi-check.py <apk> [--expect ABI[,ABI...]] | abi-check.py --self-test",
+        file=sys.stderr,
+    )
+    return 2
+
+
 def main() -> int:
-    if len(sys.argv) == 2 and sys.argv[1] == "--self-test":
+    args = sys.argv[1:]
+    if args == ["--self-test"]:
         return self_test()
 
-    if len(sys.argv) != 2:
-        print("usage: abi-check.py <apk> | abi-check.py --self-test", file=sys.stderr)
-        return 2
+    apk_path: str | None = None
+    expected: list[str] | None = None
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if arg == "--expect":
+            if index + 1 >= len(args):
+                return _usage()
+            expected = [abi.strip() for abi in args[index + 1].split(",") if abi.strip()]
+            if not expected or any(abi not in REQUIRED_ABIS for abi in expected):
+                print(
+                    f"--expect must name ABIs from {', '.join(REQUIRED_ABIS)}; "
+                    f"got '{args[index + 1]}'",
+                    file=sys.stderr,
+                )
+                return 2
+            index += 2
+            continue
+        if arg.startswith("-") or apk_path is not None:
+            return _usage()
+        apk_path = arg
+        index += 1
+    if apk_path is None:
+        return _usage()
 
-    apk_path = sys.argv[1]
     with zipfile.ZipFile(apk_path) as apk:
-        missing = missing_abis(apk.namelist())
+        entries = apk.namelist()
 
+    if expected is not None:
+        missing, unexpected = restricted_verdict(entries, expected)
+        if missing:
+            print(
+                f"ABI GATE RED: {apk_path} is missing {LOAD_BEARING_LIB} for "
+                f"{', '.join(missing)}, which --expect requires.",
+                file=sys.stderr,
+            )
+        if unexpected:
+            print(
+                f"ABI GATE RED: {apk_path} also carries {LOAD_BEARING_LIB} for "
+                f"{', '.join(unexpected)} — the artifact is not restricted to "
+                f"{', '.join(expected)} (did the abiFilters property get lost?).",
+                file=sys.stderr,
+            )
+        if missing or unexpected:
+            return 1
+        print(
+            f"ABI gate green: {apk_path} carries {LOAD_BEARING_LIB} for exactly "
+            f"{', '.join(expected)}"
+        )
+        return 0
+
+    missing = missing_abis(entries)
     if missing:
         print(
             f"ABI GATE RED: {apk_path} is missing {LOAD_BEARING_LIB} for "
