@@ -180,8 +180,10 @@ Each row carries its home; items already in a living doc point at it.
 2. Give the restricted build its own output path so ``app-release.apk`` never means two artifacts — **→ TODO_LIST "Name the restricted APK distinctly in the build dir"`
 3. Exercise the ``--arm64`` publish arm on the 0.2.5 cut (universal + arm64 assets, both digests in the body) — **→ TODO_LIST "Exercise ``release.sh --arm64`` on the 0.2.5 cut"`
 4. Make both assets the release default instead of a flag — **→ TODO_LIST "Make `--arm64` the release default (publish both assets every cut)"**
-5. Document the two artifacts and the Obtainium per-app APK filter in the README — **→ TODO_LIST "README: the arm64 variant and Obtainium's per-app APK filter"`
-~~6. Fix the ``--post-publish`` advice text — **→ TODO_LIST "``--post-publish`` advice: after the bump it still prints"`~~ **done (docs-health pass 2026-12-02): `release.sh` prints the changelog-cut advice only from the `bump` arm, and after a post-publish bump it names the step that remains (commit the bumped `version.txt`)**
+5. Document the two artifacts and the Obtainium per-app APK filter in the README — **→ TODO_LIST "README: the arm64 variant and Obtainium's per-app APK filter"
+
+~~6. The post-publish advice text still printed a changelog cut that had already happened — **→ TODO_LIST**~~ **done (docs-health pass 2026-12-02): `release.sh` prints the changelog-cut advice only from the `bump` arm, and after a post-publish bump it names the step that remains (commit the bumped `version.txt`)**
+
 7. Run the buildflow composite on this tree — **→ TODO_LIST "Run `buildflow --fix --build-mode=full` on the 0.2.4 tree"**
 8. First CI evidence once billing is fixed (the arm64 steps are unrehearsed there) — **→ TODO_LIST "First CI evidence: after the billing fix"`
 9. Set and verify Obtainium's per-app APK filter on the phone — **→ TODO_LIST "Connect the phone to Obtainium (repo is PUBLIC since 2026-11-11"`
