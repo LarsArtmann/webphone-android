@@ -26,14 +26,20 @@ emulator smoke (install + launch) passed 2026-10-24. Deep links
 awaits credentials (R17). **Update lane (2026-10-28; first releases
 2026-11-11):** release APKs are signed with a dedicated key and
 published to Forgejo releases (`scripts/release.sh`), which Obtainium
-on the phone reads. The publish half is PROVEN: v0.2.1 through v0.2.4
-(2026-12-02) are live, and v0.2.2/v0.2.4 were verified from the
+on the phone reads. The publish half is PROVEN: v0.2.1 through v0.2.5
+(2026-12-02) are live, and v0.2.2/v0.2.4/v0.2.5 were verified from the
 OUTSIDE — anonymous download byte-identical to the staged artifact
 (0.2.4: sha256 `7fe530e3…`, badging 204/0.2.4, 16 KB aligned, ABI gate
 green, the same release key). 0.2.4 is the FIRST release whose body
 carries the `### sha256` digest block, and its signed APK booted on the
 API 36 AVD (`emulator-train.sh --release` on Gradle 9.9.3, which also
-exercised the signature-mismatch uninstall path). The Obtainium half
+exercised the signature-mismatch uninstall path). 0.2.5 (vc205) is the
+FIRST two-artifact release: the universal APK (45,946,161 B, sha256
+`56a0b764…`) plus the arm64-v8a variant (14,127,003 B, sha256
+`2b7dbf9b…`), both signed by the release key and both digest-listed in
+the body; the anonymous downloads were byte-identical and the downloaded
+artifacts passed the outside battery (badging 205/0.2.5, 16 KB aligned,
+four ABIs vs exactly one). The Obtainium half
 stays UNPROVEN: the phone took the release-keyed 0.2.1 by adb (so the
 one-time uninstall already happened), but no update has yet arrived as
 an Obtainium prompt. DEVICE DEPLOY
@@ -162,7 +168,13 @@ missing ABI and an artifact that quietly stayed universal, so a lost
 `abiFilters` cannot pass as success. Obtainium installs the universal
 APK unless its per-app APK filter names the ABI, which is deliberate —
 no device class is ever left without a build. Measured 2026-12-02:
-13.5 MiB restricted against 45.9 MiB universal (`version.txt` 0.2.5).
+13.5 MiB restricted against 45.9 MiB universal (`version.txt` 0.2.5),
+proven live by the 0.2.5 cut (both assets byte-identical to their
+staged copies on an anonymous download). The universal APK is preserved
+under `work/release/<version>/` before the restricted build — never
+beside it: AGP deletes stale outputs in `outputs/apk/release/` when the
+next variant is packaged, which ate the first 0.2.5 attempt
+(`release.sh` now stops if the preserved copy vanishes).
 AGP lint ANALYSES THE BUILD SCRIPT: an `abiFilters` assignment in
 `defaultConfig` (even inside a guard that no default build enters) trips
 `ChromeOsAbiSupport`, and demoting it to `informational` would hide a real
