@@ -148,8 +148,21 @@ bridge — the load-bearing lib) is missing from `arm64-v8a`,
 `armeabi-v7a`, `x86`, or `x86_64` — a dependency swap or stray
 `abiFilters` shrinks `lib/` silently (androidx libs alone would keep
 the dirs non-empty), and the loss would otherwise surface only as a
-crash on someone else's device class. There are NO per-ABI builds, and
-"amd64-v8a" is not a real ABI (amd64 IS x86_64, already covered).
+crash on someone else's device class. "amd64-v8a" is not a real ABI
+(amd64 IS x86_64, already covered).
+
+The release ARTIFACT stays universal; a smaller one is opt-in
+(2026-12-02). `-Pwebphone.abi=arm64-v8a` restricts the build to one ABI
+(the accepted names are fixed and anything else fails the
+configuration), CI builds and uploads that variant on every push, and
+`scripts/release.sh --arm64` builds it signed and publishes it beside
+the universal APK. The variant is checked by `abi-check.py <apk>
+--expect arm64-v8a`, which is NOT the default gate: it reds both a
+missing ABI and an artifact that quietly stayed universal, so a lost
+`abiFilters` cannot pass as success. Obtainium installs the universal
+APK unless its per-app APK filter names the ABI, which is deliberate —
+no device class is ever left without a build. Measured 2026-12-02:
+13.5 MiB restricted against 45.9 MiB universal (`version.txt` 0.2.5).
 
 The two devShells split the SDK deliberately: the BUILD shell carries
 platform 37 + build-tools 36.0.0 (compileSdk 37), while the `.#emulator`

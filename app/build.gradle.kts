@@ -114,6 +114,11 @@ android {
         versionName = versionNameValue
         if (selectedAbis.isNotEmpty()) {
             ndk {
+                // The restricted build has no x86_64 (ChromeOS) support on
+                // purpose: it exists for arm64 phones, and the universal
+                // artifact — the one a Chromebook installs — is built with
+                // no filter at all.
+                //noinspection ChromeOsAbiSupport
                 abiFilters += selectedAbis
             }
         }

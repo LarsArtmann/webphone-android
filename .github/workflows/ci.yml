@@ -107,6 +107,33 @@ jobs:
       - name: ABI completeness gate (release)
         run: python3 scripts/abi-check.py app/build/outputs/apk/release/app-release-unsigned.apk
 
+      # The smaller artifact: the same release build restricted to the
+      # ABI every modern phone actually has (~13.5 MiB against 45.9 MiB
+      # universal). The universal APK above stays the CONTRACT — the
+      # release lane publishes it, so no device class is ever left out;
+      # this variant is opt-in, CI-only, and its own gate proves it did
+      # NOT quietly stay universal. Unsigned on purpose: CI holds no
+      # signing key, and an artifact signed with anything else could
+      # never install over the release-keyed one.
+      - name: Build arm64-v8a release APK (opt-in ABI filter)
+        run: ./gradlew assembleRelease -Pwebphone.abi=arm64-v8a
+
+      - name: Arm64-v8a artifact gate (exactly one ABI, aligned)
+        run: |
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          python3 scripts/abi-check.py "$apk" --expect arm64-v8a
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+          version="$(tr -d '[:space:]' <version.txt)"
+          mkdir -p app/build/outputs/apk/arm64-v8a
+          cp "$apk" "app/build/outputs/apk/arm64-v8a/webphone-android-$version-arm64-v8a-unsigned.apk"
+
+      - name: Upload arm64-v8a APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: webphone-arm64-v8a-unsigned
+          path: app/build/outputs/apk/arm64-v8a/*.apk
+          if-no-files-found: error
+
       # Keep the retrace map: without it a crash stack from the
       # minified release is unreadable (J08/M031).
       - name: Upload R8 mapping

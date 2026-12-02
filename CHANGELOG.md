@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A smaller build for arm64 phones. `-Pwebphone.abi=arm64-v8a` restricts
+  the build to one ABI, CI builds and uploads that variant on every push,
+  and `scripts/release.sh --arm64` publishes it signed beside the
+  universal APK. The universal artifact remains what every device class
+  installs; the restricted one is about 13.5 MiB against 45.9 MiB, and
+  Obtainium only picks it when the per-app APK filter names `arm64-v8a`.
+  The ABI gate learned `--expect`, so a variant that quietly stayed
+  universal fails instead of passing.
+
 ## [0.2.4] - 2026-12-02
 
 This release carries no app-code change; it publishes the same shell as

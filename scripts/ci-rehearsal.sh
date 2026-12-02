@@ -63,6 +63,12 @@ g ./gradlew assembleRelease --console=plain
 }
 "$zipalign" -c -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk
 python3 scripts/abi-check.py app/build/outputs/apk/release/app-release-unsigned.apk
+# The arm64-v8a variant (opt-in ABI filter). The universal artifact above
+# stays the contract; this one must prove it did NOT stay universal.
+g ./gradlew assembleRelease -Pwebphone.abi=arm64-v8a --console=plain
+arm64="app/build/outputs/apk/release/app-release-unsigned.apk"
+python3 scripts/abi-check.py "$arm64" --expect arm64-v8a
+"$zipalign" -c -P 16 4 "$arm64"
 nix run nixpkgs#dprint -- check
 for script in scripts/*.sh gradlew; do bash -n "$script"; done
 python3 -m py_compile scripts/*.py

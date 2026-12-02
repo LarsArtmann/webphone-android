@@ -14,7 +14,12 @@
 #   scripts/release.sh --init-key            # ONE-TIME: signing key + properties
 #   scripts/release.sh bump patch|minor|major
 #   scripts/release.sh --doctor              # preflight only, publishes nothing
-#   scripts/release.sh [--dry-run] [--prerelease] [--notes FILE] [--post-publish]
+#   scripts/release.sh [--dry-run] [--prerelease] [--notes FILE] [--post-publish] [--arm64]
+#
+# --arm64 additionally builds an arm64-v8a-only release and publishes it
+# beside the universal APK (both signed with the release key). The
+# universal artifact stays the one every device class installs; the small
+# one is opt-in via Obtainium's per-app APK filter.
 #
 # --post-publish runs `bump patch` right after a successful publish, so
 # the tree can never be left claiming a version that is already out
@@ -53,8 +58,16 @@ MODE="release"
 DRY_RUN=0
 PRERELEASE=0
 POST_PUBLISH=0
+ARM64=0
 NOTES_FILE=""
 BUMP=""
+# The universal APK stays the artifact every device class gets; with
+# --arm64 a second, smaller one is built, staged and published beside it.
+APK_UNIVERSAL=""
+ARM64_APK=""
+STAGED_ASSET=""
+STAGED_ASSETS=()
+STAGED_NOTES=""
 
 die() {
     echo "release: $*" >&2
@@ -323,6 +336,30 @@ gate() {
 
     note "contrast gate (WCAG token pairs)"
     "$PYTHON" scripts/contrast-check.py
+
+    if [ "$ARM64" = "1" ]; then
+        # $apk is about to be overwritten by the restricted build, so the
+        # universal artifact (the one every device class installs) is kept
+        # first and staged from that copy.
+        note "arm64-v8a variant (opt-in ABI filter)"
+        APK_UNIVERSAL="$apk.universal"
+        cp "$apk" "$APK_UNIVERSAL"
+        ./gradlew --console=plain assembleRelease -Pwebphone.abi=arm64-v8a
+        [ -f "$apk" ] || die "the arm64-v8a build produced no APK"
+        "$PYTHON" scripts/abi-check.py "$apk" --expect arm64-v8a ||
+            die "the arm64-v8a build did not stay restricted to one ABI"
+        "$build_tools/zipalign" -c -P 16 4 "$apk" ||
+            die "the arm64-v8a APK is not 16 KB aligned"
+        local arm64_cert
+        arm64_cert="$("$build_tools/apksigner" verify --print-certs "$apk" |
+            awk -F': ' '/Signer #1 certificate SHA-256 digest/ { print $2 }' |
+            tr -d ':' | tr 'A-F' 'a-f')"
+        [ "$arm64_cert" = "$keystore_cert" ] ||
+            die "the arm64-v8a APK is signed by $arm64_cert but $props_ks holds $keystore_cert"
+        ARM64_APK="$apk.arm64-v8a"
+        cp "$apk" "$ARM64_APK"
+        note "arm64-v8a artifact verified ($(du -h "$ARM64_APK" | cut -f1))"
+    fi
 }
 
 # ------------------------------------------------------------------ stage
@@ -331,6 +368,11 @@ stage() {
     version="$(read_version)"
     dir="work/release/$version"
     mkdir -p "$dir"
+    # With --arm64 the build directory holds the restricted APK last; the
+    # universal artifact was preserved in gate() and is what ships here.
+    if [ -n "$APK_UNIVERSAL" ]; then
+        apk="$APK_UNIVERSAL"
+    fi
     local asset="$dir/webphone-android-$version.apk"
     cp "$apk" "$asset"
     local notes="$dir/notes.md"
@@ -359,7 +401,22 @@ stage() {
         echo '```'
     } >>"$notes"
     STAGED_ASSET="$asset"
+    STAGED_ASSETS=(--asset "$asset")
     STAGED_NOTES="$notes"
+    if [ -n "$ARM64_APK" ]; then
+        local arm64_asset="$dir/webphone-android-$version-arm64-v8a.apk"
+        cp "$ARM64_APK" "$arm64_asset"
+        STAGED_ASSETS+=(--asset "$arm64_asset")
+        {
+            echo
+            echo "A second, smaller artifact ($(du -h "$arm64_asset" | cut -f1)) is attached"
+            echo "for arm64 phones: \`webphone-android-$version-arm64-v8a.apk\`, same"
+            echo "signature. Obtainium and Android install the universal APK unless the"
+            echo "per-app APK filter names \`arm64-v8a\`; that is deliberate, so a device"
+            echo "class is never left without a build."
+        } >>"$notes"
+        note "staged: $arm64_asset ($(du -h "$arm64_asset" | cut -f1))"
+    fi
     note "staged: $asset ($(du -h "$asset" | cut -f1))"
 }
 
@@ -380,7 +437,7 @@ publish() {
         --tag "$tag" \
         --name "webphone-android $version" \
         --notes-file "$STAGED_NOTES" \
-        --asset "$STAGED_ASSET" \
+        "${STAGED_ASSETS[@]}" \
         "${insecure_args[@]}"
 }
 
@@ -392,6 +449,7 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY_RUN=1 ;;
     --prerelease) PRERELEASE=1 ;;
     --post-publish) POST_PUBLISH=1 ;;
+    --arm64) ARM64=1 ;;
     --notes)
         shift
         NOTES_FILE="${1:?--notes needs a file}"
@@ -442,7 +500,8 @@ release)
 		Published. On the phone, once:
 		  Obtainium > Add App > URL https://${BASE_URL#https://}/lars/webphone-android
 		  - source: Forgejo (Codeberg)
-		  - Forgejo access token: read-only token for this private repo
+		  - Forgejo access token: OPTIONAL — the repo is public (a token only
+		    lifts rate limits); add one if Obtainium's checks get throttled
 		  - per-app option "Allow insecure HTTP requests" ON — the forge's
 		    certificate comes from the internal dnsblockd CA and is not in
 		    Android's system trust store
