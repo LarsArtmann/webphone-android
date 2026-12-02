@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-02
+
+This release carries no app-code change; it publishes the same shell as
+0.2.3 to prove the release lane's new digest block and the two gated
+self-tests on a real artifact.
+
 ### Added
 
 - The ABI gate proves itself: `scripts/abi-check.py --self-test` checks the
